@@ -2,441 +2,246 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Battleship Online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e1f33">
+<title>Battleship</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=swap">
 <style>
-  :root {
-    --bg: #0a1420;
-    --bg2: #0e1c2e;
-    --panel: #132538;
-    --panel2: #1a3049;
-    --line: #274160;
-    --text: #e9eef5;
-    --muted: #7f93aa;
-    --accent: #4fc3f7;
-    --gold: #e0b04b;
-    --hit: #ff5252;
-    --miss: #6fb8e0;
-    --hull: #8a97a6;
-    --hull-dark: #5c6672;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-touch-callout: none; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: radial-gradient(ellipse at top, var(--bg2) 0%, var(--bg) 70%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: 16px 16px 60px;
-  }
-  h1 { font-size: 1.4rem; color: var(--accent); margin: 0 0 4px 0; }
-  h2 { font-size: 1.02rem; color: var(--accent); margin: 14px 0 8px 0; }
-  p.sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 16px 0; max-width: 80%; }
-  .screen { display: none; }
-  .screen.active { display: block; }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-  input[type=text] {
-    width: 100%;
-    background: var(--panel2);
-    border: 1px solid var(--line);
-    color: var(--text);
-    padding: 11px;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    margin-bottom: 8px;
-  }
-  button {
-    background: var(--accent);
-    border: none;
-    color: #04202e;
-    padding: 12px 14px;
-    border-radius: 8px;
-    font-size: 0.92rem;
-    font-weight: 800;
-    cursor: pointer;
-    width: 100%;
-    margin-bottom: 8px;
-  }
-  button.secondary { background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-weight: 600; }
-  button.gold { background: var(--gold); color: #2b1e00; }
-  button:disabled { opacity: 0.35; }
-  .small { font-size: 0.78rem; color: var(--muted); }
+  :root { color-scheme: dark; --navy: #0e1f33; --navy2: #15304d; --steel: #4a5a6b; --sea: #2a6f97; --foam: #e8f1f2; --red: #e0533d; --brass: #e0a93e; --khaki: #c9b98b; --ink: #e8eef2; --mute: #8fa3b3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--navy); }
+  body { color: var(--ink); font: 16px/1.45 "Barlow Condensed", system-ui, sans-serif; overflow: hidden; -webkit-text-size-adjust: 100%; }
+  button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+  .app { position: fixed; inset: 0; color: var(--ink); background:
+      radial-gradient(ellipse at 50% -20%, rgba(42,111,151,.35), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 24px), var(--navy); }
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: block; }
+  .screen.scroll { overflow-y: auto; overflow-x: hidden; padding: max(16px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(22px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); -webkit-overflow-scrolling: touch; }
+  .wrap { position: relative; max-width: 460px; margin: 0 auto; }
+  .help { top: 0; right: 0; text-decoration: none; }
+  .err { color: #ff8a73; text-align: center; font-weight: 700; min-height: 22px; margin: 8px 0; }
+  .styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stb { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; border-radius: 4px; border: 1px solid #2f4d6b; background: #0f2236; color: var(--ink); cursor: pointer; font: 600 14px "Barlow Condensed"; letter-spacing: .03em; }
+  .stb svg { width: 100%; height: auto; border-radius: 2px; display: block; }
+  .stb b { font-weight: 700; text-align: center; line-height: 1.1; min-height: 32px; display: flex; align-items: center; justify-content: center; }
+  .stb.on { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .stb .tick { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font: 400 10px "Black Ops One"; letter-spacing: .08em; text-transform: uppercase; background: var(--brass); color: #1a1206; padding: 1px 7px; border-radius: 99px; display: none; white-space: nowrap; }
+  .stb.on .tick { display: block; }
+  .screen-battle-pad { padding: 0; }
+  #screen-battle .battle { padding: max(0px, env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); max-width: 720px; margin: 0 auto; }
+  .tag3d { border: 1px solid rgba(232,241,242,.25); cursor: pointer; font-family: "Black Ops One", sans-serif; min-height: 30px; }
+  .tag3d span { color: var(--brass); }
+  .sheet { max-width: 720px; margin: 0 auto; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+  .sheet .chart { max-width: 420px; margin: 0 auto; }
+  .end h1.lose { color: #ff8a73; }
+  .toast { position: fixed; }
+  .toast.info { background: #13283d; color: var(--ink); border: 1px solid #355877; }
+  /* plates, buttons, inputs */
+  .plate { position: relative; background: linear-gradient(#1a3350, #132842); border: 1px solid #2f4d6b; border-radius: 6px; padding: 12px; margin-bottom: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 3px 0 #08131f; }
+  .plate::before, .plate::after { content: ""; position: absolute; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9fb1c1, #3e4e5e); box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+  .plate::before { left: 6px; } .plate::after { right: 6px; }
+  .plate h3 { margin: 0 0 8px; font: 400 15px "Black Ops One"; letter-spacing: .08em; color: var(--brass); text-transform: uppercase; }
+  .inp { width: 100%; height: 46px; padding: 0 12px; border-radius: 4px; border: 1px solid #355877; background: #0a1828; color: var(--ink); font: 600 18px "Barlow Condensed"; letter-spacing: .04em; }
+  .inp::placeholder { color: #5e7a92; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 4px; border: 0; font: 400 17px "Black Ops One"; letter-spacing: .08em; cursor: pointer; text-transform: uppercase; color: #fff; background: var(--steel); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 3px 0 #08131f; }
+  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25), 0 1px 0 #08131f; }
+  .btn.red { background: linear-gradient(#e86a52, #c9432f); }
+  .btn.brass { background: linear-gradient(#f0bd55, #cf952c); color: #1a1206; }
+  .btn.ghost { background: transparent; border: 1px solid #355877; box-shadow: none; color: var(--ink); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn svg { width: 20px; height: 20px; }
+  .btn + .btn { margin-top: 10px; }
+  .small { font-size: 14px; color: var(--mute); }
   .center { text-align: center; }
-  .roomcode { font-size: 2rem; letter-spacing: 6px; text-align: center; color: var(--accent); font-weight: 700; margin: 6px 0; }
-  .player-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
-  .player-row:last-child { border-bottom: none; }
 
-  .help-fab {
-    position: fixed; top: 14px; right: 14px; z-index: 50;
-    width: 36px; height: 36px; border-radius: 50%;
-    background: var(--panel2); border: 1px solid var(--line); color: var(--text);
-    font-size: 1rem; display: flex; align-items: center; justify-content: center; text-decoration: none;
-  }
+  /* landing */
+  .hero { text-align: center; padding: 18px 0 8px; }
+  .hero svg { width: 240px; height: auto; display: block; margin: 0 auto -6px; }
+  .hero h1 { margin: 0; font: 400 40px/1 "Black Ops One"; letter-spacing: .06em; color: #fff; text-shadow: 0 3px 0 #08131f; }
+  .hero p { margin: 6px 0 0; color: var(--khaki); font-size: 16px; letter-spacing: .08em; text-transform: uppercase; }
+  .help { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #13283d; border: 1px solid #2f4d6b; color: var(--ink); font: 400 16px "Black Ops One"; z-index: 3; }
 
-  .turn-banner {
-    text-align: center;
-    padding: 10px;
-    border-radius: 8px;
-    background: var(--panel2);
-    color: var(--accent);
-    font-size: 0.92rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-  }
-  .turn-banner.mine { color: var(--gold); }
-  .turn-banner.clickable {
-    background: var(--gold);
-    color: #2b1e00;
-    cursor: pointer;
-    font-size: 1rem;
-    font-weight: 800;
-    box-shadow: 0 0 0 2px rgba(224,176,75,0.4);
-  }
-  .turn-banner.clickable:active { transform: scale(0.98); }
+  /* lobby */
+  .code { text-align: center; }
+  .code b { display: block; font: 400 48px/1 "Black Ops One"; letter-spacing: .3em; padding-left: .3em; color: var(--brass); }
+  .flags { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+  .flags svg { width: 38px; height: 30px; box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  .flags small { display: block; text-align: center; font-size: 11px; color: var(--mute); margin-top: 2px; }
+  .crew { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed #2f4d6b; font-size: 18px; font-weight: 700; }
+  .crew:last-child { border-bottom: 0; }
+  .crew .rank { width: 30px; height: 30px; border-radius: 50%; background: #0a1828; border: 1px solid #355877; display: flex; align-items: center; justify-content: center; color: var(--brass); }
+  .crew .rank svg { width: 18px; }
+  .crew em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--khaki); letter-spacing: .08em; text-transform: uppercase; }
+  .crew.wait { color: var(--mute); font-weight: 500; }
+  .crew.wait .rank { animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .sonar { width: 90px; height: 90px; margin: 4px auto 0; border-radius: 50%; position: relative; background: radial-gradient(circle, rgba(76,214,170,.15) 0 30%, transparent 31%), radial-gradient(circle, transparent 0 60%, rgba(76,214,170,.25) 61% 62%, transparent 63%), #06121c; border: 2px solid #2b5b4d; overflow: hidden; }
+  .sonar::after { content: ""; position: absolute; inset: 0; background: conic-gradient(from 0deg, rgba(76,214,170,.55), transparent 25%); animation: sweep 2.4s linear infinite; border-radius: 50%; }
+  @keyframes sweep { to { transform: rotate(360deg); } }
 
-  /* ---------- GRID ---------- */
-  .grid-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-align: center; }
-  .grid-label.small-label { font-size: 0.75rem; margin-top: 10px; opacity: 0.8; }
-  .scene3d-wrap {
-    position: relative;
-    width: 100%;
-    max-width: 420px;
-    aspect-ratio: 16 / 10;
-    margin: 0 auto 14px;
-    border-radius: 10px;
-    overflow: hidden;
-    border: 2px solid var(--line);
-    background: #0a1a2e;
-  }
-  .scene3d-wrap canvas { width: 100%; height: 100%; display: block; }
-  .scene3d-wrap.scene3d-main { max-width: 900px; width: 100%; aspect-ratio: 4 / 3; max-height: 62vh; }
-  @media (orientation: portrait) {
-    .scene3d-wrap.scene3d-main { aspect-ratio: 3 / 4; max-height: 52vh; }
-  }
-  .fleet-fab {
-    position: absolute; bottom: 10px; right: 10px; z-index: 5;
-    width: 42px; height: 42px; border-radius: 50%;
-    background: rgba(19,37,56,0.85); border: 1px solid var(--line); color: var(--text);
-    font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
-    margin: 0; padding: 0;
-  }
-  .zoom-controls {
-    position: absolute; bottom: 10px; left: 10px; z-index: 5;
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  .zoom-btn {
-    width: 42px; height: 42px; border-radius: 50%;
-    background: rgba(19,37,56,0.85); border: 1px solid var(--line); color: var(--text);
-    font-size: 1.3rem; font-weight: 800; line-height: 1;
-    display: flex; align-items: center; justify-content: center;
-    margin: 0; padding: 0;
-  }
-  .grid-wrap { position: relative; width: 100%; max-width: 420px; margin: 0 auto 18px; }
-  .grid-wrap.grid-wrap-small { max-width: 560px; }
-  .modal-overlay {
-    display: none;
-    position: fixed; inset: 0; z-index: 100;
-    background: rgba(4,10,18,0.75);
-    align-items: center; justify-content: center;
-    padding: 20px;
-  }
-  .modal-overlay.active { display: flex; }
-  .modal-card {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-    padding: 16px; width: 100%; max-width: 340px;
-  }
-  .modal-header {
-    display: flex; justify-content: space-between; align-items: center;
-    font-weight: 700; font-size: 0.95rem; color: var(--accent);
-  }
-  .modal-close { width: auto; padding: 4px 10px; margin: 0; font-size: 0.85rem; }
-  .grid {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    grid-template-rows: repeat(10, 1fr);
-    aspect-ratio: 1 / 1;
-    width: 100%;
-    background: linear-gradient(160deg, #123350 0%, #0c2338 45%, #071320 100%);
-    background-size: 220% 220%;
-    animation: water-shimmer 14s ease-in-out infinite;
-    border: 2px solid var(--line);
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 18px 34px -14px rgba(0,0,0,0.65), inset 0 0 40px rgba(0,0,0,0.35);
-  }
-  @keyframes water-shimmer {
-    0%, 100% { background-position: 0% 0%; }
-    50% { background-position: 100% 60%; }
-  }
-  .cell {
-    border: 1px solid rgba(255,255,255,0.05);
-    position: relative;
-  }
-  .cell.targetable { cursor: pointer; }
-  .cell.targetable:active { background: rgba(79,195,247,0.15); }
-  .cell.selected { outline: 3px solid var(--gold); outline-offset: -3px; background: rgba(224,176,75,0.25); }
-  .fire-btn { background: var(--gold); color: #2b1e00; font-size: 1rem; margin-top: 4px; }
-  .ghost-segment { position: absolute; box-sizing: border-box; background: transparent; pointer-events: none; }
-  .ghost-segment.ghost-segment-hit { background: rgba(255,82,82,0.5); }
-  .cell.miss::after {
-    content: "";
-    position: absolute; inset: 0; margin: auto;
-    width: 34%; height: 34%; border-radius: 50%;
-    background: var(--miss); opacity: 0.85;
-  }
-  .cell.hit::after {
-    content: "";
-    position: absolute; inset: 0; margin: auto;
-    width: 46%; height: 46%; border-radius: 50%;
-    background: var(--hit);
-    box-shadow: 0 0 10px 2px rgba(255,82,82,0.7);
-  }
-  .splash {
-    position: absolute; border-radius: 50%;
-    border: 2px solid var(--miss);
-    left: 50%; top: 50%; width: 10%; height: 10%;
-    transform: translate(-50%,-50%);
-    animation: splash-anim 0.6s ease-out forwards;
-    pointer-events: none;
-  }
-  @keyframes splash-anim {
-    0% { width: 8%; height: 8%; opacity: 0.9; }
-    100% { width: 90%; height: 90%; opacity: 0; }
-  }
-  .boom {
-    position: absolute; left: 50%; top: 50%;
-    width: 70%; height: 70%;
-    transform: translate(-50%,-50%) scale(0.3);
-    border-radius: 50%;
-    background: radial-gradient(circle, #fff6d0 0%, #ffb44b 35%, #ff5252 60%, rgba(255,82,82,0) 75%);
-    animation: boom-anim 0.5s ease-out forwards;
-    pointer-events: none;
-  }
-  @keyframes boom-anim {
-    0% { transform: translate(-50%,-50%) scale(0.2); opacity: 1; }
-    60% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; }
-    100% { transform: translate(-50%,-50%) scale(1.3); opacity: 0; }
-  }
-  .missile {
-    position: fixed;
-    width: 8px; height: 8px;
-    background: radial-gradient(circle, #fff6d0 0%, #ffb44b 60%, transparent 100%);
-    border-radius: 50%;
-    box-shadow: 0 0 8px 3px rgba(255,180,75,0.8);
-    transform: translate(-50%, -50%);
-    z-index: 200;
-    pointer-events: none;
-  }
-  .missile::after {
-    content: "";
-    position: absolute; right: 100%; top: 50%;
-    width: 22px; height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(255,200,120,0.8));
-    transform: translateY(-50%);
-  }
+  /* chart grids */
+  .chart { position: relative; padding: 18px 2px 2px 18px; }
+  .chart .cols, .chart .rows { position: absolute; display: grid; font: 12px "Share Tech Mono"; color: #8fb3cc; }
+  .chart .cols { top: 0; left: 18px; right: 2px; grid-template-columns: repeat(10, 1fr); text-align: center; }
+  .chart .rows { top: 18px; left: 0; bottom: 2px; grid-template-rows: repeat(10, 1fr); align-items: center; width: 16px; text-align: center; }
+  .grid { position: relative; display: grid; grid-template-columns: repeat(10, 1fr); aspect-ratio: 1; background:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,.08), transparent 50%), linear-gradient(#1f5a7f, #174a6b); border: 2px solid #3f7aa0; border-radius: 3px; overflow: hidden; touch-action: manipulation; }
+  .grid::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(232,241,242,.18) 0 1px, transparent 1px 10%), repeating-linear-gradient(90deg, rgba(232,241,242,.18) 0 1px, transparent 1px 10%); }
+  .grid .c { position: relative; border: 0; background: transparent; padding: 0; cursor: pointer; }
+  .grid .ship { position: absolute; pointer-events: none; z-index: 2; }
+  .grid .ship svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .grid .ship.sel svg { filter: drop-shadow(0 0 4px var(--brass)) drop-shadow(0 0 2px var(--brass)); }
+  .grid .ship.ghost { opacity: .45; }
+  .grid .ship.bad svg { filter: drop-shadow(0 0 3px var(--red)) saturate(.3); }
+  .grid.enemy { background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.06), transparent 50%), linear-gradient(#173f5c, #0f2f47); border-color: #2f5f80; }
+  .mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 3; }
+  .mark.miss::before { content: ""; width: 34%; height: 34%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #c9d6de); box-shadow: 0 1px 0 rgba(0,0,0,.5); }
+  .mark.hit::before { content: ""; width: 44%; height: 44%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff9a7a, #d63a26 60%, #8f1d10); box-shadow: 0 0 8px rgba(255,90,50,.8); }
+  .mark.hit::after { content: ""; position: absolute; width: 70%; height: 70%; border-radius: 50%; border: 2px solid rgba(255,120,80,.6); animation: ember 1.6s ease-out infinite; }
+  @keyframes ember { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+  .reticle { position: absolute; inset: -2px; pointer-events: none; z-index: 4; }
+  .reticle::before, .reticle::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--brass); clip-path: polygon(0 0, 35% 0, 35% 2px, 2px 2px, 2px 35%, 0 35%, 0 65%, 2px 65%, 2px calc(100% - 2px), 35% calc(100% - 2px), 35% 100%, 65% 100%, 65% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 65%, 100% 65%, 100% 35%, calc(100% - 2px) 35%, calc(100% - 2px) 2px, 65% 2px, 65% 0, 100% 0, 100% 100%, 0 100%); }
+  .reticle { animation: lock 1s ease-in-out infinite; }
+  @keyframes lock { 50% { transform: scale(.86); } }
+  .cross-h, .cross-v { position: absolute; pointer-events: none; background: rgba(224,169,62,.35); z-index: 1; }
+  .cross-h { height: 2px; left: 0; right: 0; } .cross-v { width: 2px; top: 0; bottom: 0; }
+  .sunk-outline { position: absolute; z-index: 2; pointer-events: none; border: 2px dashed rgba(255,120,80,.8); border-radius: 30%; background: repeating-linear-gradient(45deg, rgba(214,58,38,.25) 0 4px, transparent 4px 8px); }
 
-  /* Ship hull — layered shading plus a bridge/turret silhouette for a real warship read */
-  .ship-hull {
-    position: absolute;
-    background: linear-gradient(180deg, #a9b4c0 0%, var(--hull) 40%, var(--hull-dark) 85%);
-    border: 1px solid #232b33;
-    box-shadow: inset 0 2px 3px rgba(255,255,255,0.35), inset 0 -4px 5px rgba(0,0,0,0.5), 0 4px 8px rgba(0,0,0,0.4);
-    z-index: 2;
-  }
-  .ship-hull.horizontal { border-radius: 25% 65% 65% 25% / 50% 50% 50% 50%; }
-  .ship-hull.vertical { border-radius: 65% 65% 25% 25% / 65% 65% 25% 25%; }
-  .ship-hull .ship-bridge {
-    position: absolute;
-    background: linear-gradient(180deg, #5c6672, #333c46);
-    border: 1px solid #232b33;
-    border-radius: 25%;
-  }
-  .ship-hull.horizontal .ship-bridge { left: 38%; top: -35%; width: 26%; height: 65%; }
-  .ship-hull.vertical .ship-bridge { top: 38%; left: -35%; height: 26%; width: 65%; }
-  .ship-hull .ship-turret {
-    position: absolute;
-    background: radial-gradient(circle, #6b7581, #3a424c);
-    border-radius: 50%;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.5);
-  }
-  .ship-hull.horizontal .ship-turret { left: 16%; top: -20%; width: 14%; height: 45%; }
-  .ship-hull.vertical .ship-turret { top: 16%; left: -20%; height: 14%; width: 45%; }
-  .ship-hull.ghost-ok { background: rgba(79,195,247,0.35); border-color: var(--accent); }
-  .ship-hull.ghost-ok .ship-bridge, .ship-hull.ghost-ok .ship-turret { display: none; }
-  .ship-hull.ghost-bad { background: rgba(255,82,82,0.35); border-color: var(--hit); }
-  .ship-hull.ghost-bad .ship-bridge, .ship-hull.ghost-bad .ship-turret { display: none; }
-  .ship-hull.ghost-sunk {
-    background: rgba(255,82,82,0.16);
-    border: 2px solid rgba(255,82,82,0.85);
-    box-shadow: none;
-    pointer-events: none;
-  }
-  .ship-hull.ghost-sunk .ship-bridge, .ship-hull.ghost-sunk .ship-turret { display: none; }
-  .ship-hull.sunk { background: linear-gradient(180deg, #4a2a2a, #2b1414); border-color: var(--hit); }
-  .ship-hull.sunk .ship-bridge, .ship-hull.sunk .ship-turret { background: #2b1414; border-color: #1a0d0d; }
+  /* deploy */
+  .dock { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .dock button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 56px; padding: 6px 8px; border-radius: 4px; border: 1px solid #2f4d6b; background: #0f2236; color: var(--ink); cursor: pointer; text-align: left; font: 600 15px "Barlow Condensed"; }
+  .dock button svg { height: 14px; width: auto; }
+  .dock button small { font-size: 12px; color: var(--mute); font-weight: 500; }
+  .dock button.on { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .dock button.done { opacity: .45; }
+  .dock button.done small::after { content: " · placed"; color: #6fcf97; }
+  .tools { display: flex; gap: 6px; align-items: center; justify-content: center; margin: 10px 0 0; min-height: 44px; }
+  .tools button { width: 44px; height: 44px; border-radius: 4px; border: 1px solid #355877; background: #13283d; color: var(--ink); font: 700 18px "Barlow Condensed"; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .tools button svg { width: 20px; height: 20px; }
+  .tools .lbl { font-size: 14px; color: var(--brass); margin-right: 4px; letter-spacing: .06em; text-transform: uppercase; }
+  .hint { text-align: center; font-size: 14px; color: var(--mute); min-height: 20px; margin: 6px 0 0; }
+  .shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-  /* ---------- PLACEMENT ---------- */
-  .fleet-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-  .fleet-chip {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
-    padding: 8px 10px; touch-action: none;
-  }
-  .fleet-chip.unplaced { opacity: 0.65; }
-  .fleet-chip.move-selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
-  .dpad {
-    display: grid;
-    grid-template-columns: 46px 46px 46px;
-    grid-template-rows: 46px 46px 46px;
-    gap: 4px;
-    justify-content: center;
-    margin: 4px auto 12px;
-  }
-  .dpad-btn { width: 46px; height: 46px; margin: 0; padding: 0; font-size: 1.2rem; }
-  .dpad-up { grid-column: 2; grid-row: 1; }
-  .dpad-left { grid-column: 1; grid-row: 2; }
-  .dpad-right { grid-column: 3; grid-row: 2; }
-  .dpad-down { grid-column: 2; grid-row: 3; }
-  .fleet-chip .name { font-size: 0.85rem; font-weight: 700; }
-  .fleet-chip .bar { display: flex; gap: 2px; margin: 0 8px; }
-  .fleet-chip .bar span { width: 14px; height: 10px; background: var(--hull); border-radius: 2px; }
-  .fleet-chip .chip-actions { display: flex; gap: 6px; }
-  .fleet-chip button { width: auto; padding: 6px 10px; font-size: 0.75rem; margin: 0; }
+  /* battle */
+  .battle { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .bt-top { padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+  .status { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 4px; font: 400 15px "Black Ops One"; letter-spacing: .08em; text-transform: uppercase; background: #13283d; border: 1px solid #2f4d6b; }
+  .status i { width: 10px; height: 10px; border-radius: 50%; background: var(--mute); flex: none; }
+  .status.mine { background: linear-gradient(90deg, rgba(224,83,61,.35), #13283d 80%); border-color: var(--red); }
+  .status.mine i { background: var(--red); animation: blink .8s infinite; }
+  .status.incoming { border-color: var(--brass); } .status.incoming i { background: var(--brass); animation: blink .4s infinite; }
+  .tallies { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--mute); letter-spacing: .06em; text-transform: uppercase; }
+  .tally { display: flex; align-items: center; gap: 4px; }
+  .tally span { width: 14px; height: 6px; border-radius: 3px; background: #6fcf97; }
+  .tally span.down { background: var(--red); opacity: .5; }
+  .stage3d { position: relative; flex: 1; min-height: 0; }
+  .stage3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .stage3d .zoom { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .stage3d .zoom button { width: 40px; height: 40px; border-radius: 4px; border: 1px solid #2f4d6b; background: rgba(15,34,54,.85); color: var(--ink); font: 700 20px "Barlow Condensed"; cursor: pointer; }
+  .stage3d .tag3d { position: absolute; left: 10px; top: 10px; font: 400 12px "Black Ops One"; letter-spacing: .1em; color: rgba(232,241,242,.8); text-transform: uppercase; background: rgba(15,34,54,.6); padding: 3px 8px; border-radius: 3px; }
+  .bt-bot { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 8px 12px 14px; }
+  .bt-bot .btn + .btn { margin-top: 0; }
+  .fleetbtn { width: 64px; min-height: 52px; padding: 4px; border-radius: 4px; border: 1px solid #355877; background: #13283d; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink); font: 600 11px "Barlow Condensed"; letter-spacing: .06em; text-transform: uppercase; }
+  .fleetbtn svg { width: 30px; height: 30px; }
+  .toast { position: absolute; left: 50%; top: 120px; transform: translateX(-50%); z-index: 20; padding: 10px 18px; font: 400 20px "Black Ops One"; letter-spacing: .08em; white-space: nowrap; text-transform: uppercase; border-radius: 4px; pointer-events: none; opacity: 0; }
+  .toast.hit { background: var(--red); color: #fff; } .toast.miss { background: #e8f1f2; color: #0e1f33; } .toast.sunk { background: #1a0d0a; color: #ff8a6a; border: 2px solid var(--red); }
 
-  .result-toast {
-    position: fixed;
-    bottom: 18px; left: 50%; transform: translateX(-50%);
-    background: var(--panel2); border: 1px solid var(--gold); color: var(--gold);
-    padding: 10px 18px; border-radius: 30px; font-weight: 700; font-size: 0.85rem;
-    z-index: 60; opacity: 0; pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-  }
-  .result-toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+  /* sheet (targeting + fleet status) */
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; background: linear-gradient(#15304d, #0e1f33); border-top: 2px solid #3f7aa0; border-radius: 16px 16px 0 0; padding: 12px 12px 14px; transform: translateY(105%); transition: transform .35s cubic-bezier(.3,1.1,.5,1); box-shadow: 0 -12px 30px rgba(0,0,0,.5); }
+  .sheet.on { transform: none; }
+  .sheet .sh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .sheet .sh h3 { margin: 0; font: 400 17px "Black Ops One"; letter-spacing: .08em; text-transform: uppercase; }
+  .sheet .sh button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #355877; background: #0a1828; color: var(--ink); cursor: pointer; }
+  .coord { text-align: center; font: 16px "Share Tech Mono"; color: var(--brass); min-height: 22px; margin: 2px 0 6px; letter-spacing: .1em; }
+  .shell { position: absolute; z-index: 6; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px rgba(255,200,120,.9); pointer-events: none; }
+  .splashfx, .boomfx { position: absolute; inset: -30%; z-index: 5; pointer-events: none; border-radius: 50%; }
+  .splashfx { border: 3px solid #e8f1f2; animation: ring .6s ease-out forwards; }
+  .boomfx { background: radial-gradient(circle, #fff3c4 0 15%, #ffb347 30%, #e0533d 55%, transparent 70%); animation: boom .6s ease-out forwards; }
+  @keyframes ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+  @keyframes boom { 0% { transform: scale(.2); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  .shiplist { display: grid; gap: 5px; margin-top: 10px; }
+  .shiplist div { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .shiplist div b { flex: 1; font-weight: 600; }
+  .shiplist div svg { height: 12px; width: auto; }
+  .pips { display: flex; gap: 3px; } .pips i { width: 10px; height: 10px; border-radius: 2px; background: #6fcf97; } .pips i.x { background: var(--red); }
+  .shiplist div.gone b { text-decoration: line-through; color: var(--mute); }
+
+  /* end */
+  .end { text-align: center; padding: 14px 0 6px; }
+  .end h1 { margin: 6px 0 0; font: 400 50px/1 "Black Ops One"; letter-spacing: .08em; color: var(--brass); text-shadow: 0 4px 0 #08131f; }
+  .end p { margin: 4px 0 0; color: var(--khaki); letter-spacing: .08em; text-transform: uppercase; }
+  .medal { width: 96px; height: 110px; margin: 0 auto; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0; }
+  .stats div { background: #0f2236; border: 1px solid #2f4d6b; border-radius: 4px; padding: 8px 4px; text-align: center; }
+  .stats b { display: block; font: 400 24px "Black Ops One"; color: #fff; }
+  .stats small { font-size: 12px; color: var(--mute); letter-spacing: .06em; text-transform: uppercase; }
+  @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { animation: none !important; transition: none !important; } }
+
 </style>
 </head>
 <body>
+<div class="app" id="app">
 
-<a href="battleship-help.html" target="_blank" rel="noopener" class="help-fab" aria-label="How to play">?</a>
-<h1>🌊 Battleship</h1>
-<p class="sub" id="topSub">Sink the enemy fleet before they sink yours.</p>
+  <!-- START -->
+  <section class="screen scroll on" id="screen-landing"><div class="wrap">
+    <a class="help" href="battleship-help.html" target="_blank" rel="noopener" aria-label="How to play">?</a>
+    <div class="hero" id="hero"></div>
+    <div class="plate"><h3>Commanding officer</h3><input class="inp" id="nameInput" placeholder="Your name" maxlength="16" autocomplete="off"></div>
+    <button class="btn red" id="createBtn"></button>
+    <div class="plate" style="margin-top:14px"><h3>Join a fleet</h3><div style="display:flex;gap:8px"><input class="inp mono" id="joinCodeInput" placeholder="CODE" maxlength="4" autocomplete="off" style="text-transform:uppercase;letter-spacing:.3em;text-align:center"><button class="btn" id="joinBtn" style="width:auto;padding:0 18px">Join</button></div></div>
+    <p class="err" id="landingError"></p>
+    <div class="plate"><h3>Your 3D sea</h3><p class="small" style="margin:-2px 0 10px">How your own waters look during battle. Only you see this, and you can change it mid-game.</p><div class="styles" id="stylePick"></div></div>
+    <p class="small center">Two players · play while video chatting or side by side</p>
+  </div></section>
 
-<div id="resultToast" class="result-toast"></div>
+  <!-- LOBBY -->
+  <section class="screen scroll" id="screen-lobby"><div class="wrap">
+    <div class="plate code"><h3 class="center">Room code</h3><b id="lobbyCode">----</b><div class="flags" id="lobbyFlags"></div><p class="small center" style="margin:8px 0 0">Share it with your opponent</p></div>
+    <div class="plate"><h3>Crew manifest</h3><div id="crewList"></div><div class="sonar" id="lobbySonar"></div></div>
+  </div></section>
 
-<!-- LANDING -->
-<div id="screen-landing" class="screen active">
-  <div class="card">
-    <h2 style="margin-top:0">Your name</h2>
-    <input type="text" id="nameInput" placeholder="Enter your name" maxlength="16">
-  </div>
-  <div class="card">
-    <button onclick="createGame()">Create Game</button>
-  </div>
-  <div class="card">
-    <input type="text" id="joinCodeInput" placeholder="Room code" maxlength="4" style="text-transform:uppercase">
-    <button class="secondary" onclick="joinGame()">Join Game</button>
-  </div>
-  <p class="small center" id="landingError"></p>
-</div>
-
-<!-- LOBBY -->
-<div id="screen-lobby" class="screen">
-  <div class="card center">
-    <p class="small">Room code — share this with your opponent</p>
-    <div class="roomcode" id="lobbyCode">----</div>
-  </div>
-  <div class="card">
-    <h2 style="margin-top:0">Players</h2>
-    <div id="lobbyPlayerList"></div>
-    <p class="small" id="lobbyWaitText">Waiting for a second player...</p>
-  </div>
-</div>
-
-<!-- PLACEMENT -->
-<div id="screen-placement" class="screen">
-  <div class="card">
-    <h2 style="margin-top:0">Place your fleet</h2>
-    <p class="small">Drag each ship onto your grid (easiest with a mouse). On a placed ship, tap 🕹️ to select it, then nudge it with the arrows — handy on mobile where dragging can be fiddly. Tap Rotate before dragging to change orientation.</p>
-    <div class="fleet-list" id="fleetList"></div>
-    <p class="small center" id="shipDpadLabel" style="display:none; color:var(--gold); font-weight:700;"></p>
-    <div class="dpad" id="shipDpad" style="display:none;">
-      <button class="dpad-btn dpad-up" onclick="moveSelectedShip(-1,0)">↑</button>
-      <button class="dpad-btn dpad-left" onclick="moveSelectedShip(0,-1)">←</button>
-      <button class="dpad-btn dpad-right" onclick="moveSelectedShip(0,1)">→</button>
-      <button class="dpad-btn dpad-down" onclick="moveSelectedShip(1,0)">↓</button>
+  <!-- DEPLOY -->
+  <section class="screen scroll" id="screen-deploy"><div class="wrap">
+    <div id="deployWork">
+      <div class="plate" style="margin-bottom:8px"><h3>Deploy your fleet</h3><div class="dock" id="dock"></div>
+        <p class="small" style="margin:0">Tap a ship, then tap the chart to drop it. Tap a placed ship to rotate, nudge or remove it.</p></div>
+      <div id="deployChart"></div>
+      <div class="tools" id="tools"></div>
+      <p class="hint" id="hint"></p>
+      <button class="btn red" id="readyBtn" disabled style="margin-top:6px"></button>
     </div>
-    <button class="secondary" onclick="randomizeFleet()">🎲 Randomize</button>
-  </div>
-  <div class="grid-label">Your Waters</div>
-  <div class="grid-wrap">
-    <div class="grid" id="placementGrid"></div>
-  </div>
-  <button class="gold" id="readyBtn" onclick="submitFleet()" disabled>Ready for Battle</button>
-  <p class="small center" id="placementWaitText"></p>
-</div>
-
-<!-- BATTLE -->
-<div id="screen-battle" class="screen">
-  <div class="turn-banner" id="turnBanner">-</div>
-
-  <div class="scene3d-wrap scene3d-main">
-    <canvas id="ownCanvas"></canvas>
-    <button class="fleet-fab" onclick="toggleMyFleetModal()" aria-label="View my fleet status">🗺️</button>
-    <div class="zoom-controls">
-      <button class="zoom-btn" onclick="ownBoard.zoomIn()" aria-label="Zoom in">+</button>
-      <button class="zoom-btn" onclick="ownBoard.zoomOut()" aria-label="Zoom out">−</button>
+    <div id="deployWait" style="display:none">
+      <div class="plate center"><h3 class="center">Fleet in position</h3><p class="small" style="margin:0 0 6px">Waiting for your opponent to finish deploying…</p><div class="sonar"></div></div>
+      <div id="deployDone"></div>
     </div>
-  </div>
-</div>
+  </div></section>
 
-<!-- TARGET POPUP -->
-<div id="targetModal" class="modal-overlay">
-  <div class="modal-card">
-    <div class="modal-header">
-      <span>Fire at Enemy Waters</span>
-      <button class="secondary modal-close" onclick="closeTargetPopup()">✕</button>
-    </div>
-    <div class="grid-wrap" style="max-width:340px; margin:10px auto 0;">
-      <div class="grid" id="targetGrid"></div>
-    </div>
-    <button class="fire-btn" id="fireBtn" onclick="commitFire()" disabled>🎯 Fire!</button>
-  </div>
-</div>
+  <!-- BATTLE -->
+  <section class="screen" id="screen-battle"><div class="battle">
+    <div class="bt-top"><div class="status" id="status"><i></i><span>Stand by</span></div>
+      <div class="tallies"><div class="tally" id="tallyMine"></div><div class="tally" id="tallyEnemy"></div></div></div>
+    <div class="stage3d" id="stage3d"><canvas id="cv"></canvas><button class="tag3d" id="styleChip" aria-label="Change the 3D style"></button><div class="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
+    <div class="bt-bot"><button class="btn red" id="tgtBtn" disabled></button><button class="fleetbtn" id="fleetBtn" aria-label="My fleet status"></button></div>
+    <div class="sheet" id="sh-target"><div class="sh"><h3>Enemy waters</h3><button data-close aria-label="Close">✕</button></div><div id="targetChart"></div><div class="coord" id="coord">Tap a square to aim</div><button class="btn red" id="fire" disabled></button></div>
+    <div class="sheet" id="sh-fleet"><div class="sh"><h3>Fleet status</h3><button data-close aria-label="Close">✕</button></div><div style="max-width:250px;margin:0 auto" id="fleetChart"></div><div class="shiplist" id="shiplist"></div></div>
+  </div></section>
 
-<!-- MY FLEET POPUP -->
-<div id="myFleetModal" class="modal-overlay">
-  <div class="modal-card">
-    <div class="modal-header">
-      <span>My Fleet Status</span>
-      <button class="secondary modal-close" onclick="toggleMyFleetModal()">✕</button>
-    </div>
-    <div class="grid-wrap" style="max-width:280px; margin:10px auto 0;">
-      <div class="grid" id="myFleetGrid"></div>
-    </div>
-  </div>
-</div>
+  <!-- ENDED -->
+  <section class="screen scroll" id="screen-ended"><div class="wrap">
+    <div class="end"><div id="endMedal"></div><h1 id="endTitle">Victory</h1><p id="endText"></p></div>
+    <div class="stats" id="endStats"></div>
+    <div class="plate"><h3>Enemy fleet</h3><div id="endEnemy"></div></div>
+    <div class="plate"><h3>Your fleet</h3><div id="endMine"></div></div>
+    <button class="btn brass" id="homeBtn">Back to port</button>
+  </div></section>
 
-<!-- ENDED -->
-<div id="screen-ended" class="screen">
-  <div class="card center">
-    <h2 style="margin-top:0" id="endedTitle">Game Over</h2>
-    <p class="small" id="endedText"></p>
-  </div>
-  <div class="grid-label" id="endedEnemyLabel">Enemy Fleet</div>
-  <div class="grid-wrap">
-    <div class="grid" id="endedEnemyGrid"></div>
-  </div>
-  <div class="grid-label">Your Fleet</div>
-  <div class="grid-wrap" style="max-width:220px;">
-    <div class="grid" id="endedOwnGrid"></div>
-  </div>
-  <button class="secondary" onclick="location.reload()">Back to Start</button>
+  <div class="toast" id="toast"></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
@@ -444,7 +249,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// ====== PASTE YOUR FIREBASE CONFIG HERE ======
+// ====== FIREBASE CONFIG ======
 const firebaseConfig = {
   apiKey: "AIzaSyBEztJDLj4IBRw22ovsHngLHH53-CCGpgE",
   authDomain: "battleship-d0cbc.firebaseapp.com",
@@ -454,780 +259,929 @@ const firebaseConfig = {
   messagingSenderId: "155479356793",
   appId: "1:155479356793:web:7a6fa907cdb6ec0f626ba8"
 };
-// ==============================================
+// ==============================
 
-let firebaseAvailable = false;
-let auth = null;
-let db = null;
+let firebaseAvailable = false, auth = null, db = null;
 try {
   if (typeof firebase === "undefined") throw new Error("Firebase SDK did not load");
   firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth();
-  db = firebase.database();
-  firebaseAvailable = true;
-} catch (e) {
-  console.warn("Firebase unavailable:", e);
-  document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("landingError").textContent = "Couldn't connect to the game server. Check your internet connection and try reloading.";
-  });
-}
+  auth = firebase.auth(); db = firebase.database(); firebaseAvailable = true;
+} catch (e) { console.warn("Firebase unavailable:", e); }
 
-const SHIP_DEFS = [
-  { name: "Carrier", len: 5 },
-  { name: "Battleship", len: 4 },
-  { name: "Cruiser", len: 3 },
-  { name: "Submarine", len: 3 },
-  { name: "Destroyer", len: 2 }
-];
-const GRID_SIZE = 10;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s);
+const COLS = "ABCDEFGHIJ";
+const SHIP_DEFS = [{ name: "Carrier", len: 5 }, { name: "Battleship", len: 4 }, { name: "Cruiser", len: 3 }, { name: "Submarine", len: 3 }, { name: "Destroyer", len: 2 }];
+const SHIPS = SHIP_DEFS;
+const coord = i => `${COLS[i % 10]}${Math.floor(i / 10) + 1}`;
+const isHoriz = cells => cells.length < 2 || cells[1] - cells[0] === 1;
+const esc = s => { const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; };
 
-function escapeHtml(str) { const d = document.createElement("div"); d.textContent = str; return d.innerHTML; }
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-}
-function toast(text) {
-  const el = document.getElementById("resultToast");
-  el.textContent = text;
-  el.classList.add("show");
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove("show"), 1800);
-}
-function rc(i) { return { row: Math.floor(i / GRID_SIZE), col: i % GRID_SIZE }; }
-function idx(row, col) { return row * GRID_SIZE + col; }
-function inBounds(row, col) { return row >= 0 && row < GRID_SIZE && col >= 0 && col < GRID_SIZE; }
-
-function buildGrid(containerId) {
-  const el = document.getElementById(containerId);
-  el.innerHTML = "";
-  for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
-    const cell = document.createElement("div");
-    cell.className = "cell";
-    cell.dataset.idx = i;
-    el.appendChild(cell);
-  }
-}
-buildGrid("placementGrid");
-buildGrid("targetGrid");
-buildGrid("myFleetGrid");
-buildGrid("endedEnemyGrid");
-buildGrid("endedOwnGrid");
-
-// ==================================================================
-// AUTH / ROOM
-// ==================================================================
-let uid = null;
-let gameCode = null;
-let isHost = false;
-let playerName = "";
-let gameData = null;
-let gameRef = null;
-let secretsData = { myShips: null, opponentShips: null };
-let opponentUid = null;
+// ---------- state ----------
+let uid = null, gameCode = null, isHost = false, gameRef = null, gameData = null, opponentUid = null;
+let secrets = { myShips: null, opponentShips: null };
+const STYLES = [["toy", "Toy diorama"], ["table", "War-room table"], ["sonar", "Night sonar"]];
+let style3d = "toy";
+try { const s = localStorage.getItem("bsStyle"); if (STYLES.some(([k]) => k === s)) style3d = s; } catch (e) {}
+// The 3D scene reads these two: my fleet and the shots fired at me
+let MY_FLEET = [], myHits = {};
+const myLost = s => s.cells.every(c => myHits[c] === "hit");
 
 if (firebaseAvailable) {
   auth.onAuthStateChanged(u => { if (u) uid = u.uid; });
-  auth.signInAnonymously().catch(e => document.getElementById("landingError").textContent = "Connection error: " + e.message);
+  auth.signInAnonymously().catch(e => showError("Connection error: " + e.message));
+} else document.addEventListener("DOMContentLoaded", () => showError("Couldn't connect to the game server. Check your internet connection and try reloading."));
+
+// ---------- little helpers ----------
+function showScreen(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
+function showError(m) { $("#landingError").textContent = m; }
+let toastAnim = null;
+function toast(t, k = "info") {
+  const el = $("#toast"); el.textContent = t; el.className = "toast " + k;
+  if (toastAnim) toastAnim.cancel();
+  if (el.animate && !reduce) toastAnim = el.animate([{ opacity: 0, transform: "translate(-50%, -10px) scale(.8)" }, { opacity: 1, transform: "translate(-50%, 0) scale(1.05)", offset: .15 }, { opacity: 1, transform: "translate(-50%, 0) scale(1)", offset: .8 }, { opacity: 0, transform: "translate(-50%, 0)" }], { duration: 2000, fill: "both" });
+  else { el.style.opacity = 1; setTimeout(() => el.style.opacity = 0, 2000); }
+}
+function chartHTML(id, extra = "") {
+  return `<div class="chart"><div class="cols">${[...COLS].map(c => `<span>${c}</span>`).join("")}</div><div class="rows">${Array.from({ length: 10 }, (_, i) => `<span>${i + 1}</span>`).join("")}</div><div class="grid ${extra}" id="${id}">${Array.from({ length: 100 }, (_, i) => `<button class="c" data-i="${i}" aria-label="${coord(i)}"></button>`).join("")}</div></div>`;
+}
+function placeShip(grid, ship, cls = "", opt = {}) {
+  const r0 = Math.floor(ship.cells[0] / 10), c0 = ship.cells[0] % 10, h = isHoriz(ship.cells), n = ship.cells.length;
+  const d = document.createElement("div"); d.className = "ship " + cls; d.dataset.ship = ship.name;
+  Object.assign(d.style, { left: c0 * 10 + "%", top: r0 * 10 + "%", width: (h ? n : 1) * 10 + "%", height: (h ? 1 : n) * 10 + "%" });
+  d.innerHTML = shipSVG(ship.name, n, !h, opt); grid.appendChild(d); return d;
+}
+function marks(grid, shots) { grid.querySelectorAll(".mark").forEach(m => m.remove()); Object.entries(shots || {}).forEach(([i, v]) => { if (!v || !grid.children[i]) return; const m = document.createElement("span"); m.className = "mark " + v; grid.children[i].appendChild(m); }); }
+function sunkOutline(grid, cells) { const r0 = Math.floor(cells[0] / 10), c0 = cells[0] % 10, h = isHoriz(cells), n = cells.length; const d = document.createElement("div"); d.className = "sunk-outline"; Object.assign(d.style, { left: c0 * 10 + "%", top: r0 * 10 + "%", width: (h ? n : 1) * 10 + "%", height: (h ? 1 : n) * 10 + "%" }); grid.appendChild(d); }
+
+const ICON = {
+  anchor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M7 11h10M4 14a8 8 0 0 0 16 0"/></svg>`,
+  dice: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>`,
+  flag: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h2v20H5zM8 3h11l-3 4 3 4H8z"/></svg>`,
+  rot: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg>`,
+  scope: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>`,
+  fleet: `<svg viewBox="0 0 30 30"><rect x="2" y="2" width="26" height="26" rx="3" fill="#1f5a7f" stroke="#3f7aa0"/><rect x="6" y="7" width="14" height="4" rx="2" fill="#9fb1c1"/><rect x="21" y="12" width="4" height="12" rx="2" fill="#9fb1c1"/><rect x="6" y="19" width="9" height="4" rx="2" fill="#9fb1c1"/><circle cx="10" cy="9" r="2" fill="#e0533d"/></svg>`,
+  rank: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6 6.4.5-4.9 4.2 1.5 6.3L12 15.6 6.4 19l1.5-6.3L3 8.5 9.4 8z"/></svg>`
+};
+const HERO = `<svg viewBox="0 0 240 90"><path d="M0 72 Q 30 66 60 72 T 120 72 T 180 72 T 240 72 V 90 H 0 Z" fill="#2a6f97"/><path d="M0 78 Q 30 72 60 78 T 120 78 T 180 78 T 240 78" stroke="#e8f1f2" stroke-opacity=".5" stroke-width="2" fill="none"/>
+  <path d="M36 70 L 52 52 L 196 52 L 210 70 Z" fill="#4a5a6b" stroke="#0b1622" stroke-width="2"/><rect x="56" y="62" width="150" height="4" fill="#e0533d"/>
+  <rect x="96" y="34" width="40" height="18" fill="#6f8394" stroke="#0b1622" stroke-width="2"/><rect x="104" y="22" width="22" height="12" fill="#9fb1c1" stroke="#0b1622" stroke-width="2"/><path d="M115 22 V 6 M108 10 H 122" stroke="#0b1622" stroke-width="2"/>
+  <rect x="140" y="40" width="14" height="12" fill="#6f8394" stroke="#0b1622" stroke-width="2"/><path d="M147 44 H 176" stroke="#0b1622" stroke-width="4"/><rect x="66" y="42" width="16" height="10" fill="#6f8394" stroke="#0b1622" stroke-width="2"/><path d="M74 46 H 46" stroke="#0b1622" stroke-width="4"/>
+  <path d="M186 50 l 8 -24 l 3 0 l -6 24 Z" fill="#9fb1c1"/><circle cx="120" cy="14" r="2" fill="#e0533d"/></svg>`;
+
+// ---------- naval signal flags for the room code ----------
+const FC = { r: "#e0533d", b: "#2b5ea8", y: "#f0bd55", w: "#ffffff", k: "#111111" };
+function flagSVG(ch) {
+  const R = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${FC[c]}"/>`, P = (d, c) => `<path d="${d}" fill="${FC[c]}"/>`;
+  const W = 38, H = 30, sw = (c1, c2) => R(0, 0, 19, H, c1) + P("M19 0 H38 L28 15 L38 30 H19 Z", c2);
+  const F = {
+    A: R(0, 0, W, H, "w") + P("M19 0 H38 L28 15 L38 30 H19 Z", "b"), B: P("M0 0 H38 L28 15 L38 30 H0 Z", "r"),
+    C: R(0, 0, W, 6, "b") + R(0, 6, W, 6, "w") + R(0, 12, W, 6, "r") + R(0, 18, W, 6, "w") + R(0, 24, W, 6, "b"),
+    D: R(0, 0, W, 8, "y") + R(0, 8, W, 14, "b") + R(0, 22, W, 8, "y"), E: R(0, 0, W, 15, "b") + R(0, 15, W, 15, "r"),
+    F: R(0, 0, W, H, "w") + P("M19 2 L35 15 L19 28 L3 15 Z", "r"), G: [0, 1, 2, 3, 4, 5].map(i => R(i * W / 6, 0, W / 6 + .3, H, i % 2 ? "b" : "y")).join(""),
+    H: R(0, 0, 19, H, "w") + R(19, 0, 19, H, "r"), I: R(0, 0, W, H, "y") + `<circle cx="19" cy="15" r="8" fill="${FC.k}"/>`,
+    J: R(0, 0, W, 10, "b") + R(0, 10, W, 10, "w") + R(0, 20, W, 10, "b"), K: R(0, 0, 19, H, "y") + R(19, 0, 19, H, "b"),
+    L: R(0, 0, 19, 15, "y") + R(19, 0, 19, 15, "k") + R(0, 15, 19, 15, "k") + R(19, 15, 19, 15, "y"),
+    M: R(0, 0, W, H, "b") + `<path d="M0 0 L38 30 M38 0 L0 30" stroke="#fff" stroke-width="6"/>`,
+    N: [0, 1, 2, 3].flatMap(r => [0, 1, 2, 3].map(c => R(c * 9.5, r * 7.5, 9.6, 7.6, (r + c) % 2 ? "w" : "b"))).join(""),
+    P: R(0, 0, W, H, "b") + R(11, 8, 16, 14, "w"), Q: R(0, 0, W, H, "y"), R: R(0, 0, W, H, "r") + R(16, 0, 6, H, "y") + R(0, 12, W, 6, "y"),
+    S: R(0, 0, W, H, "w") + R(11, 8, 16, 14, "b"), T: R(0, 0, 13, H, "r") + R(13, 0, 12, H, "w") + R(25, 0, 13, H, "b"),
+    U: R(0, 0, 19, 15, "r") + R(19, 0, 19, 15, "w") + R(0, 15, 19, 15, "w") + R(19, 15, 19, 15, "r"),
+    V: R(0, 0, W, H, "w") + `<path d="M0 0 L38 30 M38 0 L0 30" stroke="${FC.r}" stroke-width="6"/>`,
+    W: R(0, 0, W, H, "b") + R(6, 5, 26, 20, "w") + R(13, 10, 12, 10, "r"), X: R(0, 0, W, H, "w") + R(16, 0, 6, H, "b") + R(0, 12, W, 6, "b"),
+    Y: R(0, 0, W, H, "y") + [0, 1, 2, 3, 4].map(i => `<path d="M${-30 + i * 16} 30 L${-12 + i * 16} 0" stroke="${FC.r}" stroke-width="6"/>`).join(""),
+    Z: P("M0 0 H38 L19 15 Z", "y") + P("M0 0 L19 15 L0 30 Z", "k") + P("M0 30 L19 15 L38 30 Z", "r") + P("M38 0 L19 15 L38 30 Z", "b")
+  };
+  if (F[ch]) return `<svg viewBox="0 0 38 30">${F[ch]}</svg>`;
+  // numbers fly as tapered pennants
+  const tri = "M0 0 L38 10 L38 20 L0 30 Z";
+  const N = { 2: [["b"], `<circle cx="12" cy="15" r="5" fill="#fff"/>`], 3: [["r", "w", "b"], ""], 4: [["r"], `<rect x="9" y="3" width="5" height="24" fill="#fff"/><rect x="0" y="12" width="30" height="6" fill="#fff"/>`], 5: [["y", "b"], ""], 6: [["k"], `<rect x="0" y="15" width="38" height="15" fill="#fff"/>`], 7: [["y"], `<rect x="0" y="15" width="38" height="15" fill="${FC.r}"/>`], 8: [["w"], `<rect x="9" y="3" width="5" height="24" fill="${FC.r}"/><rect x="0" y="12" width="30" height="6" fill="${FC.r}"/>`], 9: [["w"], `<rect x="0" y="0" width="13" height="15" fill="${FC.k}"/><rect x="0" y="15" width="13" height="15" fill="${FC.r}"/><rect x="13" y="15" width="25" height="15" fill="${FC.y}"/>`] };
+  const [cols, extra] = N[ch] || [["w"], ""], bands = cols.map((c, i) => R(i * 38 / cols.length, 0, 38 / cols.length + .3, 30, c)).join("");
+  return `<svg viewBox="0 0 38 30"><clipPath id="pn${ch}"><path d="${tri}"/></clipPath><g clip-path="url(#pn${ch})">${bands}${extra}</g></svg>`;
 }
 
-function genRoomCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "";
-  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  return code;
+// ---------- start screen ----------
+const STYLE_ART = {
+  toy: `<svg viewBox="0 0 90 50"><rect width="90" height="50" fill="#cde8ee"/><path d="M14 20 L45 8 L76 20 L45 32 Z" fill="#4f93a6" stroke="#141c26" stroke-width="1.5"/><path d="M14 20 V30 L45 42 V32 Z" fill="#2e6577" stroke="#141c26" stroke-width="1.5"/><path d="M76 20 V30 L45 42 V32 Z" fill="#24566b" stroke="#141c26" stroke-width="1.5"/><path d="M34 19 L52 13 L56 15 L38 21 Z" fill="#76899a" stroke="#141c26" stroke-width="1.5"/><rect x="44" y="11" width="5" height="4" fill="#b5ad9c" stroke="#141c26" stroke-width="1"/></svg>`,
+  table: `<svg viewBox="0 0 90 50"><rect width="90" height="50" fill="#5a3a22"/><rect x="14" y="6" width="62" height="38" fill="#e9dcb8"/><g stroke="#3d5a6e" stroke-width=".6">${[1, 2, 3, 4, 5].map(i => `<line x1="${14 + i * 10.3}" y1="6" x2="${14 + i * 10.3}" y2="44"/><line x1="14" y1="${6 + i * 6.3}" x2="76" y2="${6 + i * 6.3}"/>`).join("")}</g><rect x="22" y="15" width="28" height="6" rx="3" fill="#23395b"/><circle cx="32" cy="16" r="2.6" fill="#d63a26"/><circle cx="62" cy="33" r="2.2" fill="#f4f1e8" stroke="#999" stroke-width=".5"/></svg>`,
+  sonar: `<svg viewBox="0 0 90 50"><rect width="90" height="50" fill="#04141c"/><circle cx="45" cy="25" r="20" fill="none" stroke="#4cd6aa" stroke-opacity=".4"/><circle cx="45" cy="25" r="12" fill="none" stroke="#4cd6aa" stroke-opacity=".3"/><path d="M45 25 L45 5 A20 20 0 0 1 62 15 Z" fill="#4cd6aa" opacity=".35"/><rect x="30" y="27" width="22" height="5" rx="2.5" fill="none" stroke="#4cd6aa"/><circle cx="58" cy="16" r="2" fill="#ff9a45"/></svg>`
+};
+function renderLanding() {
+  $("#hero").innerHTML = `${HERO}<h1>Battleship</h1><p>Sink the enemy fleet</p>`;
+  $("#createBtn").innerHTML = `${ICON.anchor}Launch a new game`;
+  drawStylePick();
 }
-function showError(msg) { document.getElementById("landingError").textContent = msg; }
+function drawStylePick() {
+  $("#stylePick").innerHTML = STYLES.map(([k, n]) => `<button class="stb ${k === style3d ? "on" : ""}" data-style="${k}" aria-pressed="${k === style3d}"><span class="tick">Selected</span>${STYLE_ART[k]}<b>${n}</b></button>`).join("");
+}
+function setStyle(k) {
+  style3d = k; try { localStorage.setItem("bsStyle", k); } catch (e) {}
+  drawStylePick(); updateStyleChip();
+  if (R3) { syncFleet(); start3d(true); }
+}
+const updateStyleChip = () => { const c = $("#styleChip"); if (c) c.innerHTML = `${(STYLES.find(s => s[0] === style3d) || STYLES[0])[1]} <span aria-hidden="true">▸</span>`; };
 
+// ---------- create / join ----------
+function genRoomCode() { const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c = ""; for (let i = 0; i < 4; i++) c += chars[Math.floor(Math.random() * chars.length)]; return c; }
 function createGame() {
   if (!firebaseAvailable) return showError("Couldn't connect to the game server. Check your internet connection.");
-  playerName = document.getElementById("nameInput").value.trim();
-  if (!playerName) return showError("Enter your name first.");
+  const name = $("#nameInput").value.trim();
+  if (!name) return showError("Enter your name first.");
   if (!uid) return showError("Still connecting, try again in a second.");
-  gameCode = genRoomCode();
-  isHost = true;
-  gameRef = db.ref("games/" + gameCode);
-  gameRef.set({
-    hostUid: uid,
-    status: "lobby",
-    createdAt: firebase.database.ServerValue.TIMESTAMP,
-    players: { [uid]: { name: playerName, ready: false } }
-  }).then(() => attachGameListener()).catch(e => showError("Could not create game: " + e.message));
+  gameCode = genRoomCode(); isHost = true; gameRef = db.ref("games/" + gameCode);
+  gameRef.set({ hostUid: uid, status: "lobby", createdAt: firebase.database.ServerValue.TIMESTAMP, players: { [uid]: { name, ready: false } } })
+    .then(() => { remember(name); attachGameListener(); }).catch(e => showError("Could not create game: " + e.message));
 }
-
 function joinGame() {
   if (!firebaseAvailable) return showError("Couldn't connect to the game server. Check your internet connection.");
-  playerName = document.getElementById("nameInput").value.trim();
-  const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+  const name = $("#nameInput").value.trim(), code = $("#joinCodeInput").value.trim().toUpperCase();
   if (!code) return showError("Enter a room code.");
   if (!uid) return showError("Still connecting, try again in a second.");
-  gameRef = db.ref("games/" + code);
-  gameRef.once("value").then(snap => {
+  const ref = db.ref("games/" + code);
+  ref.once("value").then(snap => {
     const data = snap.val();
     if (!data) return showError("No game found with that code.");
-    if (data.hostUid === uid) { gameCode = code; isHost = true; return Promise.resolve(); }
-    if (data.players && data.players[uid]) { gameCode = code; isHost = false; return Promise.resolve(); }
-    if (!playerName) return showError("Enter your name first.");
+    if (data.hostUid === uid || (data.players && data.players[uid])) { gameCode = code; gameRef = ref; isHost = data.hostUid === uid; return true; }
+    if (!name) return showError("Enter your name first.");
     if (data.status !== "lobby") return showError("That game has already started, and you weren't already in it.");
-    const existingCount = Object.keys(data.players || {}).length;
-    if (existingCount >= 2) return showError("That game already has two players.");
-    gameCode = code;
-    isHost = false;
-    return gameRef.child("players/" + uid).set({ name: playerName, ready: false });
-  }).then(() => { if (gameCode) attachGameListener(); })
-    .catch(e => showError("Could not join: " + e.message));
+    if (Object.keys(data.players || {}).length >= 2) return showError("That game already has two players.");
+    gameCode = code; gameRef = ref; isHost = false;
+    return ref.child("players/" + uid).set({ name, ready: false }).then(() => true);
+  }).then(ok => { if (ok) { remember(name); attachGameListener(); } }).catch(e => showError("Could not join: " + e.message));
 }
+function remember(name) { try { localStorage.setItem("bsLast", JSON.stringify({ code: gameCode, name })); } catch (e) {} }
+try { const l = JSON.parse(localStorage.getItem("bsLast") || "null"); if (l) { $("#nameInput").value = l.name || ""; $("#joinCodeInput").value = l.code || ""; } } catch (e) {}
 
 function attachGameListener() {
   gameRef.on("value", snap => {
-    gameData = snap.val();
-    if (!gameData) return;
+    gameData = snap.val(); if (!gameData) return;
     if (gameData.hostUid === uid) isHost = true;
-    const players = gameData.players || {};
-    opponentUid = Object.keys(players).find(id => id !== uid) || null;
-    refreshSharedSecrets();
-    render();
+    opponentUid = Object.keys(gameData.players || {}).find(id => id !== uid) || null;
+    refreshSecrets(); render();
   });
 }
-
-// Reading MY OWN ship layout is always permitted (position-based check, true from the
-// moment I write it) so a persistent listener would be fine for that. But reading my
-// OPPONENT's layout is only ever permitted once status === 'ended' — and a persistent
-// listener attached before that point gets permission-denied and never automatically
-// retries once it becomes true. So both are handled with a fresh once() read every time
-// public game data changes, same pattern used in Wavelength.
-function refreshSharedSecrets() {
+// My own fleet is always readable; the opponent's only once the game has ended
+function refreshSecrets() {
   if (!gameCode || !uid) return;
-  db.ref("secrets/" + gameCode + "/ships/" + uid).once("value")
-    .then(snap => { secretsData.myShips = snap.val(); render(); })
-    .catch(() => {});
-  if (opponentUid) {
-    db.ref("secrets/" + gameCode + "/ships/" + opponentUid).once("value")
-      .then(snap => { if (snap.val()) { secretsData.opponentShips = snap.val(); render(); } })
-      .catch(() => {});
-  }
+  if (!secrets.myShips) db.ref("secrets/" + gameCode + "/ships/" + uid).once("value").then(s => { if (s.val()) { secrets.myShips = s.val(); render(); } }).catch(() => {});
+  if (opponentUid && gameData.status === "ended" && !secrets.opponentShips) db.ref("secrets/" + gameCode + "/ships/" + opponentUid).once("value").then(s => { if (s.val()) { secrets.opponentShips = s.val(); render(); } }).catch(() => {});
 }
-
 function render() {
   if (!gameData) return;
-  document.getElementById("topSub").textContent = "Room " + gameCode;
-  if (gameData.status === "lobby") renderLobby();
-  else if (gameData.status === "placement") renderPlacementGate();
-  else if (gameData.status === "battle") renderBattle();
-  else if (gameData.status === "ended") renderEnded();
+  const st = gameData.status;
+  if (st === "lobby") renderLobby();
+  else if (st === "placement") renderPlacement();
+  else if (st === "battle") renderBattle();
+  else if (st === "ended") renderEnded();
 }
 
+// ---------- lobby ----------
 function renderLobby() {
   showScreen("screen-lobby");
-  document.getElementById("lobbyCode").textContent = gameCode;
-  const players = gameData.players || {};
-  document.getElementById("lobbyPlayerList").innerHTML = Object.values(players).map(p => `
-    <div class="player-row"><span>${escapeHtml(p.name)}</span></div>
-  `).join("");
-  const count = Object.keys(players).length;
-  document.getElementById("lobbyWaitText").textContent = count < 2 ? "Waiting for a second player..." : "";
-  if (count === 2 && isHost && gameData.status === "lobby") {
-    gameRef.update({ status: "placement" });
-  }
+  $("#lobbyCode").textContent = gameCode;
+  $("#lobbyFlags").innerHTML = [...gameCode].map(c => `<div>${flagSVG(c)}<small>${c}</small></div>`).join("");
+  const players = gameData.players || {}, ids = Object.keys(players);
+  $("#crewList").innerHTML = ids.map(id => `<div class="crew"><span class="rank">${ICON.rank}</span>${esc(players[id].name)}<em>${id === gameData.hostUid ? "Host" : "Challenger"}${id === uid ? " · you" : ""}</em></div>`).join("") + (ids.length < 2 ? `<div class="crew wait"><span class="rank">?</span>Awaiting challenger…</div>` : "");
+  $("#lobbySonar").style.display = ids.length < 2 ? "" : "none";
+  if (ids.length === 2 && isHost) gameRef.update({ status: "placement" });
 }
 
-// ==================================================================
-// SHIP GEOMETRY HELPERS
-// ==================================================================
-function getShipCells(startIdx, len, horizontal) {
-  const { row, col } = rc(startIdx);
-  const cells = [];
-  for (let i = 0; i < len; i++) {
-    const r = horizontal ? row : row + i;
-    const c = horizontal ? col + i : col;
-    if (!inBounds(r, c)) return null;
-    cells.push(idx(r, c));
-  }
-  return cells;
-}
-function shipIsHorizontal(cells) {
-  if (cells.length < 2) return true;
-  return rc(cells[0]).row === rc(cells[1]).row;
-}
-function renderShipOverlay(containerId, cells, horizontal, extraClass) {
-  const grid = document.getElementById(containerId);
-  const cellSize = grid.clientWidth / GRID_SIZE;
-  const hull = document.createElement("div");
-  hull.className = "ship-hull " + (horizontal ? "horizontal" : "vertical") + (extraClass ? " " + extraClass : "");
-  hull.innerHTML = `<div class="ship-bridge"></div><div class="ship-turret"></div>`;
-  const first = rc(cells[0]);
-  if (horizontal) {
-    hull.style.left = (first.col * cellSize + 2) + "px";
-    hull.style.top = (first.row * cellSize + 2) + "px";
-    hull.style.width = (cells.length * cellSize - 4) + "px";
-    hull.style.height = (cellSize - 4) + "px";
-  } else {
-    hull.style.left = (first.col * cellSize + 2) + "px";
-    hull.style.top = (first.row * cellSize + 2) + "px";
-    hull.style.width = (cellSize - 4) + "px";
-    hull.style.height = (cells.length * cellSize - 4) + "px";
-  }
-  grid.appendChild(hull);
-  return hull;
-}
-
-// ==================================================================
-// PLACEMENT
-// ==================================================================
-let placedShips = [];
-let shipOrientation = {};
-let dragState = null;
-let selectedShipForMove = null;
-
-function renderPlacementGate() {
-  showScreen("screen-placement");
-  const players = gameData.players || {};
-  const me = players[uid];
-  if (me && me.ready) {
-    document.getElementById("placementWaitText").textContent = "Fleet placed! Waiting for your opponent...";
-    document.getElementById("readyBtn").disabled = true;
-  } else {
-    document.getElementById("placementWaitText").textContent = "";
-  }
-  renderFleetList();
-  drawPlacementGrid();
+// ---------- deploy ----------
+let placed = {}, sel = null, armed = null, deployBuilt = false;
+function renderPlacement() {
+  showScreen("screen-deploy");
+  const me = (gameData.players || {})[uid] || {};
+  if (!deployBuilt) { deployBuilt = true; $("#deployChart").innerHTML = chartHTML("dgrid"); $("#readyBtn").innerHTML = `${ICON.flag}Ready for battle`; drawDeploy(); }
+  $("#deployWork").style.display = me.ready ? "none" : "";
+  $("#deployWait").style.display = me.ready ? "" : "none";
+  if (me.ready && secrets.myShips && !$("#deployDone").innerHTML) { $("#deployDone").innerHTML = `<div class="plate"><h3>Your fleet</h3>${chartHTML("dgrid2")}</div>`; secrets.myShips.forEach(s => placeShip($("#dgrid2"), s)); }
   maybeStartBattle();
 }
-
-function renderFleetList() {
-  const list = document.getElementById("fleetList");
-  const iAmReady = gameData && gameData.players && gameData.players[uid] && gameData.players[uid].ready;
-  list.innerHTML = "";
-  SHIP_DEFS.forEach(def => {
-    const placed = placedShips.find(s => s.name === def.name);
-    const horizontal = placed ? placed.horizontal : (shipOrientation[def.name] !== false);
-    const isSelected = selectedShipForMove === def.name;
-    const chip = document.createElement("div");
-    chip.className = "fleet-chip" + (placed ? "" : " unplaced") + (isSelected ? " move-selected" : "");
-    chip.innerHTML = `
-      <span class="name">${def.name}${placed ? "" : ' <span class="small">(drag to place)</span>'}</span>
-      <span class="bar">${"<span></span>".repeat(def.len)}</span>
-      <span class="chip-actions">
-        <button class="secondary rotate-btn" ${iAmReady ? "disabled" : ""}>${horizontal ? "↔" : "↕"}</button>
-        ${placed ? `<button class="secondary move-select-btn" ${iAmReady ? "disabled" : ""}>🕹️</button>` : ""}
-        ${placed ? `<button class="secondary remove-btn" ${iAmReady ? "disabled" : ""}>✕</button>` : ""}
-      </span>
-    `;
-    list.appendChild(chip);
-
-    // stopPropagation here is the actual fix for "rotate does nothing" — without it, tapping
-    // the button also fires the chip's own pointerdown (below) and starts a drag instead.
-    const rotateBtn = chip.querySelector(".rotate-btn");
-    rotateBtn.onpointerdown = (e) => e.stopPropagation();
-    rotateBtn.onclick = () => rotateShip(def.name);
-
-    const moveSelectBtn = chip.querySelector(".move-select-btn");
-    if (moveSelectBtn) {
-      moveSelectBtn.onpointerdown = (e) => e.stopPropagation();
-      moveSelectBtn.onclick = () => selectShipForMove(def.name);
-    }
-
-    const removeBtn = chip.querySelector(".remove-btn");
-    if (removeBtn) {
-      removeBtn.onpointerdown = (e) => e.stopPropagation();
-      removeBtn.onclick = () => removeShip(def.name);
-    }
-
-    if (!iAmReady) {
-      chip.onpointerdown = (e) => startDrag(e, def, placed);
-    }
-  });
-  document.getElementById("readyBtn").disabled = iAmReady || placedShips.length !== SHIP_DEFS.length;
-
-  const dpad = document.getElementById("shipDpad");
-  const dpadLabel = document.getElementById("shipDpadLabel");
-  if (selectedShipForMove && !iAmReady) {
-    dpad.style.display = "grid";
-    dpadLabel.style.display = "block";
-    dpadLabel.textContent = "Moving: " + selectedShipForMove;
-  } else {
-    dpad.style.display = "none";
-    dpadLabel.style.display = "none";
-  }
+function drawDeploy() {
+  $("#dock").innerHTML = SHIPS.map(s => `<button data-arm="${s.name}" class="${armed === s.name ? "on" : ""} ${placed[s.name] ? "done" : ""}">${shipIcon(s.name, s.len)}${s.name}<small>${s.len} cells</small></button>`).join("") + `<button data-act="random" style="align-items:center;justify-content:center;flex-direction:row;gap:6px">${ICON.dice}Randomise</button>`;
+  const g = $("#dgrid"); g.querySelectorAll(".ship").forEach(s => s.remove());
+  Object.values(placed).forEach(s => placeShip(g, s, sel === s.name ? "sel" : ""));
+  $("#tools").innerHTML = sel ? `<span class="lbl">${sel}</span><button data-act="rot" aria-label="Rotate">${ICON.rot}</button><button data-act="up" aria-label="Move up">↑</button><button data-act="left" aria-label="Move left">←</button><button data-act="right" aria-label="Move right">→</button><button data-act="down" aria-label="Move down">↓</button><button data-act="rm" aria-label="Remove">✕</button>` : "";
+  const all = SHIPS.every(s => placed[s.name]);
+  $("#hint").textContent = armed ? `Tap the chart to drop your ${armed}` : sel ? "" : all ? "Fleet in position. Ready when you are!" : "";
+  $("#readyBtn").disabled = !all;
 }
-
-function selectShipForMove(name) {
-  selectedShipForMove = (selectedShipForMove === name) ? null : name;
-  renderFleetList();
+function cellsFor(start, len, h) { const r = Math.floor(start / 10), c = start % 10; const out = []; for (let k = 0; k < len; k++) { const rr = h ? r : r + k, cc = h ? c + k : c; if (rr > 9 || cc > 9 || rr < 0 || cc < 0) return null; out.push(rr * 10 + cc); } return out; }
+function valid(cells, except) { if (!cells) return false; const taken = new Set(Object.values(placed).filter(s => s.name !== except).flatMap(s => s.cells)); return cells.every(c => !taken.has(c)); }
+function tryPlace(name, cells) { if (!valid(cells, name)) { const g = $("#dgrid"); g.classList.remove("shake"); g.offsetWidth; g.classList.add("shake"); $("#hint").textContent = cells ? "Another ship is in the way" : "That would hang off the edge of the chart"; return false; } placed[name] = { name, cells }; return true; }
+function randomise() {
+  placed = {};
+  for (const s of SHIPS) for (let k = 0; k < 400; k++) { const h = Math.random() < .5, cells = cellsFor(Math.floor(Math.random() * 100), s.len, h); if (valid(cells)) { placed[s.name] = { name: s.name, cells }; break; } }
+  sel = armed = null; drawDeploy();
+  if (!reduce) $("#dgrid").querySelectorAll(".ship").forEach((d, i) => d.animate([{ transform: "translateY(-30px) scale(1.2)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 400, delay: i * 80, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "both" }));
 }
-
-function moveSelectedShip(dr, dc) {
-  if (!selectedShipForMove) return;
-  const ship = placedShips.find(s => s.name === selectedShipForMove);
-  if (!ship) return;
-  const movedCoords = ship.cells.map(cellIdx => {
-    const { row, col } = rc(cellIdx);
-    return { row: row + dr, col: col + dc };
-  });
-  if (movedCoords.some(({ row, col }) => !inBounds(row, col))) {
-    toast("Can't move there — off the board.");
-    return;
-  }
-  const movedCells = movedCoords.map(({ row, col }) => idx(row, col));
-  if (!isValidPlacement(movedCells, ship.name)) {
-    toast("Can't move there — overlaps another ship.");
-    return;
-  }
-  ship.cells = movedCells;
-  renderFleetList();
-  drawPlacementGrid();
-}
-
-function rotateShip(name) {
-  const placed = placedShips.find(s => s.name === name);
-  if (!placed) {
-    // Not on the grid yet — just flip which orientation the next drag will use.
-    shipOrientation[name] = !(shipOrientation[name] !== false);
-    renderFleetList();
-    return;
-  }
-  const newHorizontal = !placed.horizontal;
-  const newCells = getShipCells(placed.cells[0], placed.len, newHorizontal);
-  if (!newCells || !isValidPlacement(newCells, name)) {
-    toast("Can't rotate there — it would overlap another ship or go off the board.");
-    return;
-  }
-  placed.cells = newCells;
-  placed.horizontal = newHorizontal;
-  renderFleetList();
-  drawPlacementGrid();
-}
-
-function removeShip(name) {
-  placedShips = placedShips.filter(s => s.name !== name);
-  if (selectedShipForMove === name) selectedShipForMove = null;
-  renderFleetList();
-  drawPlacementGrid();
-}
-
-function isValidPlacement(cells, excludeName) {
-  if (!cells) return false;
-  const occupied = new Set();
-  placedShips.forEach(s => { if (s.name !== excludeName) s.cells.forEach(c => occupied.add(c)); });
-  return cells.every(c => !occupied.has(c));
-}
-
-function gridCellFromPoint(containerId, clientX, clientY) {
-  const grid = document.getElementById(containerId);
-  const rect = grid.getBoundingClientRect();
-  if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return null;
-  const col = Math.floor((clientX - rect.left) / rect.width * GRID_SIZE);
-  const row = Math.floor((clientY - rect.top) / rect.height * GRID_SIZE);
-  if (!inBounds(row, col)) return null;
-  return idx(row, col);
-}
-
-// existingPlacement is passed when picking up a ship that's already on the grid (either from
-// its list chip or dragging its hull directly) — it gets pulled out of placedShips for the
-// duration of the drag so it doesn't count as overlapping itself, and restored to its original
-// spot if the drag ends somewhere invalid, rather than being lost.
-function startDrag(e, def, existingPlacement) {
-  e.preventDefault();
-  let horizontal, original = null;
-  if (existingPlacement) {
-    horizontal = existingPlacement.horizontal;
-    original = existingPlacement;
-    placedShips = placedShips.filter(s => s.name !== def.name);
-  } else {
-    horizontal = shipOrientation[def.name] !== false;
-  }
-  dragState = { name: def.name, len: def.len, horizontal, ghostCells: null, valid: false, original };
-  document.onpointermove = handleDragMove;
-  document.onpointerup = handleDragEnd;
-  renderFleetList();
-  drawPlacementGrid();
-  handleDragMove(e);
-}
-
-function handleDragMove(e) {
-  if (!dragState) return;
-  const cellIdx = gridCellFromPoint("placementGrid", e.clientX, e.clientY);
-  if (cellIdx === null) {
-    dragState.ghostCells = null;
-    dragState.valid = false;
-  } else {
-    const cells = getShipCells(cellIdx, dragState.len, dragState.horizontal);
-    dragState.ghostCells = cells;
-    dragState.valid = isValidPlacement(cells, null);
-  }
-  drawPlacementGrid();
-}
-
-function handleDragEnd() {
-  document.onpointermove = null;
-  document.onpointerup = null;
-  if (dragState) {
-    if (dragState.ghostCells && dragState.valid) {
-      placedShips.push({ name: dragState.name, len: dragState.len, cells: dragState.ghostCells, horizontal: dragState.horizontal });
-    } else if (dragState.original) {
-      placedShips.push(dragState.original); // dropped invalidly — put it back rather than losing it
-    }
-  }
-  dragState = null;
-  renderFleetList();
-  drawPlacementGrid();
-}
-
-function drawPlacementGrid() {
-  const grid = document.getElementById("placementGrid");
-  grid.querySelectorAll(".ship-hull").forEach(el => el.remove());
-  const iAmReady = gameData && gameData.players && gameData.players[uid] && gameData.players[uid].ready;
-  placedShips.forEach(s => {
-    const hullEl = renderShipOverlay("placementGrid", s.cells, s.horizontal);
-    if (!iAmReady) {
-      hullEl.style.cursor = "grab";
-      const def = SHIP_DEFS.find(d => d.name === s.name);
-      hullEl.onpointerdown = (e) => startDrag(e, def, s);
-    }
-  });
-  if (dragState && dragState.ghostCells) {
-    renderShipOverlay("placementGrid", dragState.ghostCells, dragState.horizontal, dragState.valid ? "ghost-ok" : "ghost-bad");
-  }
-}
-
-function randomizeFleet() {
-  const iAmReady = gameData && gameData.players && gameData.players[uid] && gameData.players[uid].ready;
-  if (iAmReady) return;
-  selectedShipForMove = null;
-  const result = [];
-  SHIP_DEFS.forEach(def => {
-    let attempts = 0;
-    while (attempts < 300) {
-      attempts++;
-      const horizontal = Math.random() < 0.5;
-      const startIdx = Math.floor(Math.random() * GRID_SIZE * GRID_SIZE);
-      const cells = getShipCells(startIdx, def.len, horizontal);
-      if (cells) {
-        const occupied = new Set();
-        result.forEach(s => s.cells.forEach(c => occupied.add(c)));
-        if (cells.every(c => !occupied.has(c))) {
-          result.push({ name: def.name, len: def.len, cells, horizontal });
-          break;
-        }
-      }
-    }
-  });
-  placedShips = result;
-  renderFleetList();
-  drawPlacementGrid();
-}
-
 function submitFleet() {
-  if (placedShips.length !== SHIP_DEFS.length) return;
-  const payload = placedShips.map(s => ({ name: s.name, cells: s.cells }));
+  if (!SHIPS.every(s => placed[s.name])) return;
+  const payload = SHIPS.map(s => ({ name: s.name, cells: placed[s.name].cells }));
+  $("#readyBtn").disabled = true;
   db.ref("secrets/" + gameCode + "/ships/" + uid).set(payload)
-    .then(() => gameRef.update({ ["players/" + uid + "/ready"]: true }))
-    .catch(e => alert("Could not save your fleet: " + e.message));
+    .then(() => { secrets.myShips = payload; return gameRef.update({ ["players/" + uid + "/ready"]: true }); })
+    .catch(e => { $("#readyBtn").disabled = false; toast("Could not save your fleet", "hit"); console.warn(e); });
 }
-
 function maybeStartBattle() {
-  const players = gameData.players || {};
-  const uids = Object.keys(players);
-  const allReady = uids.length === 2 && uids.every(id => players[id].ready);
-  if (allReady && gameData.status === "placement" && isHost) {
-    const startUid = uids[Math.floor(Math.random() * uids.length)];
-    gameRef.update({ status: "battle", turnUid: startUid, pendingShot: null });
-  }
+  const players = gameData.players || {}, ids = Object.keys(players);
+  if (isHost && gameData.status === "placement" && ids.length === 2 && ids.every(id => players[id].ready))
+    gameRef.update({ status: "battle", turnUid: ids[Math.floor(Math.random() * 2)], pendingShot: null });
 }
 
-// ==================================================================
-// BATTLE
-// ==================================================================
-let resolvedShotKey = null;
-let animatedResultKey = null;
-let selectedTargetCell = null;
-
-function isMyTurn() { return gameData.turnUid === uid && !gameData.pendingShot; }
-
-function selectTargetCell(cellIdx) {
-  selectedTargetCell = (selectedTargetCell === cellIdx) ? null : cellIdx; // tap again to deselect
-  drawTargetGrid();
-}
-
-function commitFire() {
-  if (selectedTargetCell === null || !isMyTurn()) return;
-  fireAt(selectedTargetCell);
-  selectedTargetCell = null;
-}
-
-function fireAt(cellIdx) {
-  if (!isMyTurn()) return;
-  const alreadyShot = ((gameData.shots || {})[opponentUid] || {})[cellIdx];
-  if (alreadyShot) return;
-  gameRef.update({ pendingShot: { targetUid: opponentUid, cellIdx, byUid: uid } })
-    .catch(e => alert("Could not fire: " + e.message));
-}
-
-function maybeResolveIncomingShot() {
-  const shot = gameData.pendingShot;
-  if (!shot || shot.targetUid !== uid) return;
-  const key = shot.targetUid + ":" + shot.cellIdx + ":" + shot.byUid;
-  if (resolvedShotKey === key) return;
-  if (!secretsData.myShips) return; // wait until our own fleet data has actually loaded
-  resolvedShotKey = key;
-
-  const ships = secretsData.myShips;
-  const hitShip = ships.find(s => s.cells.includes(shot.cellIdx));
-  const isHitResult = !!hitShip;
-
-  const existingShots = (gameData.shots || {})[uid] || {};
-  const updatedShots = Object.assign({}, existingShots);
-  updatedShots[shot.cellIdx] = isHitResult ? "hit" : "miss";
-
-  const updates = {};
-  updates["shots/" + uid + "/" + shot.cellIdx] = isHitResult ? "hit" : "miss";
-
-  let sunkShipName = null;
-  if (hitShip && hitShip.cells.every(c => updatedShots[c] === "hit")) {
-    sunkShipName = hitShip.name;
-    updates["sunkShips/" + uid + "/" + hitShip.name] = { cells: hitShip.cells };
-  }
-
-  const totalCells = ships.reduce((sum, s) => sum + s.cells.length, 0);
-  const hitCount = ships.reduce((sum, s) => sum + s.cells.filter(c => updatedShots[c] === "hit").length, 0);
-  const allSunk = hitCount === totalCells;
-
-  if (allSunk) {
-    updates["status"] = "ended";
-    updates["winner"] = shot.byUid;
-  } else {
-    updates["turnUid"] = uid; // the defender becomes the next attacker
-  }
-  updates["pendingShot"] = null;
-  updates["lastResult"] = { cellIdx: shot.cellIdx, isHit: isHitResult, sunkShipName, targetUid: uid, ts: Date.now() };
-
-  gameRef.update(updates).catch(e => alert("Could not resolve shot: " + e.message));
-}
-
-// Builds the player's own fleet in 3D from their real placed positions — runs once,
-// the first time secretsData.myShips is available during battle.
-let ownBoardBuilt = false;
-function buildOwnBoardShips() {
-  if (ownBoardBuilt || !secretsData.myShips) return;
-  ownBoardBuilt = true;
-  secretsData.myShips.forEach(s => {
-    const shipGroup = buildShip3D({ name: s.name, len: s.cells.length });
-    const first = rc(s.cells[0]);
-    const last = rc(s.cells[s.cells.length - 1]);
-    const startPos = gridToWorld3D(first.row, first.col);
-    const endPos = gridToWorld3D(last.row, last.col);
-    const isSub = s.name === "Submarine";
-    shipGroup.position.set((startPos.x + endPos.x) / 2, isSub ? -0.18 : 0, (startPos.z + endPos.z) / 2);
-    if (!shipIsHorizontal(s.cells)) shipGroup.rotation.y = Math.PI / 2;
-    shipGroup.userData.baseY = shipGroup.position.y;
-    shipGroup.userData.bobOffset = Math.random() * Math.PI * 2;
-    ownBoard.scene.add(shipGroup);
-    ownBoard.ships.push(shipGroup);
-    s.cells.forEach(c => { ownBoard.shipsByCellKey[c] = shipGroup; });
-  });
-}
-
-function maybeAnimateResult() {
-  const result = gameData.lastResult;
-  if (!result) return;
-  const key = result.targetUid + ":" + result.cellIdx + ":" + result.ts;
-  if (animatedResultKey === key) return;
-  animatedResultKey = key;
-
-  const isMyBoard = result.targetUid === uid;
-
-  if (isMyBoard) {
-    // My own fleet is genuinely visible in 3D, so hits/sinks play out there for real.
-    const { row, col } = rc(result.cellIdx);
-    const worldPos = gridToWorld3D(row, col);
-    const target = new THREE.Vector3(worldPos.x, 0, worldPos.z);
-    const shipGroup = ownBoard.shipsByCellKey[result.cellIdx];
-    if (result.isHit) {
-      playHit(ownBoard, target, shipGroup);
-      if (result.sunkShipName && shipGroup) setTimeout(() => playSink(ownBoard, shipGroup), 500);
-    } else {
-      playMiss(ownBoard, target);
-    }
-  } else {
-    // The enemy fleet is never actually visible (fog of war), so feedback for firing
-    // lives entirely on the 2D target grid instead of a 3D scene.
-    const cellEl = document.querySelector('#targetGrid .cell[data-idx="' + result.cellIdx + '"]');
-    if (cellEl) {
-      const fx = document.createElement("div");
-      fx.className = result.isHit ? "boom" : "splash";
-      cellEl.appendChild(fx);
-      setTimeout(() => fx.remove(), 700);
-    }
-  }
-
-  if (result.sunkShipName) {
-    toast(isMyBoard ? `Your ${result.sunkShipName} was sunk!` : `Enemy ${result.sunkShipName} sunk!`);
-  } else {
-    toast(isMyBoard ? (result.isHit ? "You've been hit!" : "They missed!") : (result.isHit ? "Direct hit!" : "Miss!"));
-  }
-}
-
+// ---------- battle ----------
+let battleBuilt = false, target = null, resolvedShotKey = null, animatedKey = null, firedAt = null;
+// Firebase can hand back numbered keys as an array with gaps, so tidy it into a plain object
+const cleanShots = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v));
+const shotsAtMe = () => cleanShots((gameData.shots || {})[uid]);
+const shotsAtThem = () => cleanShots(opponentUid && (gameData.shots || {})[opponentUid]);
+const isMyTurn = () => gameData.status === "battle" && gameData.turnUid === uid && !gameData.pendingShot;
+function syncFleet() { MY_FLEET = (secrets.myShips || []).map(s => ({ name: s.name, cells: s.cells.slice() })); myHits = Object.assign({}, shotsAtMe()); }
 function renderBattle() {
   showScreen("screen-battle");
-  resizeBoard(ownBoard);
-  buildOwnBoardShips();
+  if (!battleBuilt) {
+    battleBuilt = true;
+    $("#targetChart").innerHTML = chartHTML("tgrid", "enemy"); $("#fleetChart").innerHTML = chartHTML("fgrid");
+    $("#tgtBtn").innerHTML = `${ICON.scope}Target enemy waters`; $("#fleetBtn").innerHTML = `${ICON.fleet}Fleet`; $("#fire").innerHTML = `${ICON.scope}Fire!`;
+    updateStyleChip();
+    // don't replay the last shot when (re)joining a battle in progress
+    const r = gameData.lastResult; if (r) animatedKey = r.targetUid + ":" + r.cellIdx + ":" + r.ts;
+  }
+  if (secrets.myShips && !R3) { syncFleet(); requestAnimationFrame(() => start3d()); }
   maybeResolveIncomingShot();
-
-  const banner = document.getElementById("turnBanner");
-  if (gameData.pendingShot) {
-    const waitingOnMe = gameData.pendingShot.targetUid === uid;
-    banner.textContent = waitingOnMe ? "Incoming fire..." : "Shot fired! Awaiting result...";
-    banner.classList.remove("mine", "clickable");
-    banner.onclick = null;
-  } else if (gameData.turnUid === uid) {
-    banner.textContent = "🎯 Your turn — tap to target";
-    banner.classList.add("mine", "clickable");
-    banner.onclick = openTargetPopup;
+  const st = $("#status"), sp = st.querySelector("span"), ps = gameData.pendingShot;
+  let k = "", txt = "";
+  if (ps) { k = ps.targetUid === uid ? "incoming" : ""; txt = ps.targetUid === uid ? "Incoming fire!" : "Shot away · awaiting result"; }
+  else if (gameData.turnUid === uid) { k = "mine"; txt = "Your turn · pick a target"; }
+  else txt = "Enemy's turn · stand by";
+  st.className = "status " + k; sp.textContent = txt;
+  $("#tgtBtn").disabled = !isMyTurn();
+  drawTallies(); drawTarget(); if ($("#sh-fleet").classList.contains("on")) drawFleet();
+  animateResult();
+}
+function drawTallies() {
+  const mine = (gameData.sunkShips || {})[uid] || {}, theirs = (opponentUid && (gameData.sunkShips || {})[opponentUid]) || {};
+  $("#tallyMine").innerHTML = "Your fleet " + SHIPS.map(s => `<span title="${s.name}" class="${mine[s.name] ? "down" : ""}"></span>`).join("");
+  $("#tallyEnemy").innerHTML = "Enemy " + SHIPS.map(s => `<span title="${s.name}" class="${theirs[s.name] ? "down" : ""}"></span>`).join("");
+}
+function drawTarget() {
+  const g = $("#tgrid"); if (!g) return;
+  g.querySelectorAll(".reticle, .cross-h, .cross-v, .sunk-outline").forEach(e => e.remove());
+  const shots = shotsAtThem(); marks(g, shots);
+  if (target != null && (shots[target] || !isMyTurn())) target = null;
+  Object.values((opponentUid && (gameData.sunkShips || {})[opponentUid]) || {}).forEach(s => s.cells && sunkOutline(g, s.cells));
+  if (target != null) {
+    const r = Math.floor(target / 10), c = target % 10;
+    g.children[target].insertAdjacentHTML("beforeend", `<span class="reticle"></span>`);
+    g.insertAdjacentHTML("beforeend", `<span class="cross-h" style="top:calc(${r * 10 + 5}% - 1px)"></span><span class="cross-v" style="left:calc(${c * 10 + 5}% - 1px)"></span>`);
+  }
+  $("#coord").textContent = gameData.pendingShot && gameData.pendingShot.byUid === uid ? `Shot away · ${coord(gameData.pendingShot.cellIdx)}` : !isMyTurn() ? "Wait for your turn" : target == null ? "Tap a square to aim" : `Target locked · ${coord(target)}`;
+  $("#fire").disabled = target == null || !isMyTurn();
+}
+async function fire() {
+  if (target == null || !isMyTurn()) return;
+  const i = target; target = null; firedAt = i;
+  gameRef.update({ pendingShot: { targetUid: opponentUid, cellIdx: i, byUid: uid } }).catch(e => toast("Could not fire", "hit"));
+  // a shell streaks across the chart while the opponent's phone works out the result
+  const g = $("#tgrid"), cell = g.children[i], gr = g.getBoundingClientRect(), cr = cell.getBoundingClientRect(), app = $("#app").getBoundingClientRect();
+  if (reduce) return;
+  const sh = document.createElement("div"); sh.className = "shell"; $("#app").appendChild(sh);
+  const x0 = gr.left + gr.width / 2 - app.left, y0 = gr.bottom + 40 - app.top, x1 = cr.left + cr.width / 2 - app.left - 4, y1 = cr.top + cr.height / 2 - app.top - 4;
+  await sh.animate([{ transform: `translate(${x0}px, ${y0}px) scale(1.4)` }, { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 60}px) scale(1)`, offset: .5 }, { transform: `translate(${x1}px, ${y1}px) scale(.6)` }], { duration: 650, easing: "ease-in" }).finished;
+  sh.remove();
+}
+// The defending phone checks the shot against its own secret fleet and writes the result
+function maybeResolveIncomingShot() {
+  const shot = gameData.pendingShot;
+  if (!shot || shot.targetUid !== uid || !secrets.myShips) return;
+  const key = shot.targetUid + ":" + shot.cellIdx + ":" + shot.byUid;
+  if (resolvedShotKey === key) return; resolvedShotKey = key;
+  const ships = secrets.myShips, hitShip = ships.find(s => s.cells.includes(shot.cellIdx)), isHit = !!hitShip;
+  const updated = Object.assign({}, shotsAtMe(), { [shot.cellIdx]: isHit ? "hit" : "miss" });
+  const updates = { ["shots/" + uid + "/" + shot.cellIdx]: isHit ? "hit" : "miss" };
+  let sunkShipName = null;
+  if (hitShip && hitShip.cells.every(c => updated[c] === "hit")) { sunkShipName = hitShip.name; updates["sunkShips/" + uid + "/" + hitShip.name] = { cells: hitShip.cells }; }
+  const allSunk = ships.every(s => s.cells.every(c => updated[c] === "hit"));
+  if (allSunk) { updates.status = "ended"; updates.winner = shot.byUid; } else updates.turnUid = uid;
+  updates.pendingShot = null;
+  updates.lastResult = { cellIdx: shot.cellIdx, isHit, sunkShipName, targetUid: uid, ts: Date.now() };
+  gameRef.update(updates).catch(e => console.warn("Could not resolve shot", e));
+}
+function animateResult() {
+  const r = gameData.lastResult; if (!r) return;
+  const key = r.targetUid + ":" + r.cellIdx + ":" + r.ts;
+  if (animatedKey === key) return; animatedKey = key;
+  if (r.targetUid === uid) {
+    // my own waters: the shot plays out in 3D
+    myHits[r.cellIdx] = r.isHit ? "hit" : "miss";
+    const ship = MY_FLEET.find(s => s.name === r.sunkShipName);
+    toast("Incoming!", "miss");
+    if (R3) attack(r.cellIdx, r.isHit ? "hit" : "miss", () => { if (ship && R3) sinkShip(R3.ships[ship.name], ship); });
+    setTimeout(() => toast(r.sunkShipName ? `Your ${r.sunkShipName} was sunk!` : r.isHit ? "We've been hit!" : "They missed!", r.sunkShipName ? "sunk" : r.isHit ? "hit" : "miss"), reduce ? 0 : 1200);
+    if ($("#sh-fleet").classList.contains("on")) drawFleet();
   } else {
-    banner.textContent = "Opponent's turn — stand by...";
-    banner.classList.remove("mine", "clickable");
-    banner.onclick = null;
+    // my shot: a fireball or splash on the enemy chart
+    const g = $("#tgrid"), cell = g && g.children[r.cellIdx];
+    if (cell) { const fx = document.createElement("span"); fx.className = r.isHit ? "boomfx" : "splashfx"; cell.appendChild(fx); setTimeout(() => fx.remove(), 700); }
+    toast(r.sunkShipName ? `Enemy ${r.sunkShipName} sunk!` : r.isHit ? "Direct hit!" : "Splash. Miss", r.sunkShipName ? "sunk" : r.isHit ? "hit" : "miss");
+    if (r.sunkShipName && g && !reduce) g.animate([{ transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], { duration: 300 });
+    if (firedAt === r.cellIdx) { firedAt = null; setTimeout(closeSheets, 1300); }
   }
-
-  drawTargetGrid();
-  renderMyFleetGrid();
-  maybeAnimateResult();
 }
-
-function openTargetPopup() {
-  if (!isMyTurn()) return;
-  document.getElementById("targetModal").classList.add("active");
-  drawTargetGrid(); // redraw now that the grid is actually visible/measurable
+function drawFleet() {
+  const g = $("#fgrid"); if (!g || !secrets.myShips) return;
+  g.querySelectorAll(".ship").forEach(e => e.remove());
+  const hits = shotsAtMe(), lost = s => s.cells.every(c => hits[c] === "hit");
+  secrets.myShips.forEach(s => placeShip(g, s, lost(s) ? "ghost" : ""));
+  marks(g, hits);
+  $("#shiplist").innerHTML = secrets.myShips.map(s => `<div class="${lost(s) ? "gone" : ""}">${shipIcon(s.name, s.cells.length)}<b>${s.name}</b><span class="pips">${s.cells.map(c => `<i class="${hits[c] === "hit" ? "x" : ""}"></i>`).join("")}</span></div>`).join("");
 }
-function closeTargetPopup() {
-  document.getElementById("targetModal").classList.remove("active");
-}
+function openSheet(k) { closeSheets(); $("#sh-" + k).classList.add("on"); if (k === "target") drawTarget(); if (k === "fleet") drawFleet(); }
+function closeSheets() { document.querySelectorAll(".sheet").forEach(s => s.classList.remove("on")); }
 
-function drawTargetGrid() {
-  const grid = document.getElementById("targetGrid");
-  grid.querySelectorAll(".ship-hull").forEach(el => el.remove());
-  grid.querySelectorAll(".cell").forEach(c => { c.classList.remove("hit", "miss", "targetable", "selected"); c.onclick = null; });
-
-  const shotsAtThem = opponentUid ? ((gameData.shots || {})[opponentUid] || {}) : {};
-  Object.entries(shotsAtThem).forEach(([cellIdx, result]) => {
-    const cellEl = grid.querySelector('.cell[data-idx="' + cellIdx + '"]');
-    if (cellEl) cellEl.classList.add(result);
-  });
-
-  // Confirmed-sunk enemy ships get a red ghost outline — but only draw it while the popup
-  // is actually visible, since the grid has zero measurable width while hidden (same bug
-  // class fixed for My Fleet). It gets redrawn fresh in openTargetPopup() regardless.
-  const isVisible = document.getElementById("targetModal").classList.contains("active");
-  if (isVisible) {
-    const sunkForThem = opponentUid ? ((gameData.sunkShips || {})[opponentUid] || {}) : {};
-    Object.values(sunkForThem).forEach(ship => {
-      renderShipOverlay("targetGrid", ship.cells, shipIsHorizontal(ship.cells), "ghost-sunk");
-    });
-  }
-
-  const myTurn = isMyTurn();
-  if (myTurn) {
-    grid.querySelectorAll(".cell").forEach(cellEl => {
-      const cellIdx = parseInt(cellEl.dataset.idx, 10);
-      if (!shotsAtThem[cellIdx]) {
-        cellEl.classList.add("targetable");
-        cellEl.onclick = () => selectTargetCell(cellIdx);
-        if (selectedTargetCell === cellIdx) cellEl.classList.add("selected");
-      }
-    });
-  } else if (selectedTargetCell !== null) {
-    selectedTargetCell = null; // no longer my turn — clear any stale selection
-  }
-
-  document.getElementById("fireBtn").disabled = !myTurn || selectedTargetCell === null;
-}
-
-// Private "My Fleet" reference: every ship always shown as a white ghost outline built
-// from one segment per cell. A hit cell's own segment fills red and its border turns red,
-// so the ship visibly reddens piece by piece as it takes damage, fully red once sunk.
-function renderFleetGhostShip(containerId, ship, shotsAtMe) {
-  const grid = document.getElementById(containerId);
-  const cellSize = grid.clientWidth / GRID_SIZE;
-  const cellSet = new Set(ship.cells);
-  ship.cells.forEach(cellIdx => {
-    const { row, col } = rc(cellIdx);
-    const isHit = shotsAtMe[cellIdx] === "hit";
-    const seg = document.createElement("div");
-    seg.className = "ghost-segment" + (isHit ? " ghost-segment-hit" : "");
-    seg.style.left = (col * cellSize) + "px";
-    seg.style.top = (row * cellSize) + "px";
-    seg.style.width = cellSize + "px";
-    seg.style.height = cellSize + "px";
-    const borderColor = isHit ? "#ff5252" : "#e9eef5";
-    seg.style.borderTop = cellSet.has(idx(row - 1, col)) ? "none" : `2px solid ${borderColor}`;
-    seg.style.borderBottom = cellSet.has(idx(row + 1, col)) ? "none" : `2px solid ${borderColor}`;
-    seg.style.borderLeft = cellSet.has(idx(row, col - 1)) ? "none" : `2px solid ${borderColor}`;
-    seg.style.borderRight = cellSet.has(idx(row, col + 1)) ? "none" : `2px solid ${borderColor}`;
-    grid.appendChild(seg);
-  });
-}
-
-function renderMyFleetGrid() {
-  const grid = document.getElementById("myFleetGrid");
-  grid.querySelectorAll(".ghost-segment").forEach(el => el.remove());
-  grid.querySelectorAll(".cell").forEach(c => c.classList.remove("hit", "miss"));
-  const shotsAtMe = (gameData.shots || {})[uid] || {};
-  if (secretsData.myShips) {
-    secretsData.myShips.forEach(ship => renderFleetGhostShip("myFleetGrid", ship, shotsAtMe));
-  }
-  Object.entries(shotsAtMe).forEach(([cellIdx, result]) => {
-    const cellEl = grid.querySelector('.cell[data-idx="' + cellIdx + '"]');
-    if (cellEl) cellEl.classList.add(result);
-  });
-}
-
-function toggleMyFleetModal() {
-  const modal = document.getElementById("myFleetModal");
-  const opening = !modal.classList.contains("active");
-  modal.classList.toggle("active");
-  // The grid has zero width while the modal is hidden, so segment sizing done at that point
-  // would all come out as 0px — re-render now that it's actually visible and measurable.
-  if (opening) renderMyFleetGrid();
-}
-
-
-// ==================================================================
-// ENDED
-// ==================================================================
+// ---------- end ----------
 function renderEnded() {
-  showScreen("screen-ended");
-  const players = gameData.players || {};
-  const won = gameData.winner === uid;
-  document.getElementById("endedTitle").textContent = won ? "🏆 Victory!" : "💥 Defeat";
-  const winnerName = players[gameData.winner] ? players[gameData.winner].name : "?";
-  document.getElementById("endedText").textContent = won
-    ? "You sank the entire enemy fleet!"
-    : `${winnerName} sank your fleet.`;
+  showScreen("screen-ended"); closeSheets(); stop3d();
+  const won = gameData.winner === uid, players = gameData.players || {};
+  const theirShots = shotsAtThem(), fired = Object.keys(theirShots).length, hits = Object.values(theirShots).filter(v => v === "hit").length;
+  const lost = Object.keys((gameData.sunkShips || {})[uid] || {}).length;
+  $("#endMedal").innerHTML = won ? `<svg class="medal" viewBox="0 0 96 110"><path d="M30 0h36l-8 40H38z" fill="#2b5ea8"/><path d="M42 0h12l-3 40h-6z" fill="#e0533d"/><circle cx="48" cy="70" r="34" fill="#f0bd55" stroke="#8f6a1e" stroke-width="4"/><circle cx="48" cy="70" r="24" fill="none" stroke="#8f6a1e" stroke-width="2"/><path d="M48 52l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#8f6a1e"/></svg>`
+    : `<svg class="medal" viewBox="0 0 96 110"><path d="M0 92 Q 24 84 48 92 T 96 92 V110 H0Z" fill="#2a6f97"/><g transform="rotate(-24 48 56)" fill="none" stroke="#9fb1c1" stroke-width="7" stroke-linecap="round"><circle cx="48" cy="18" r="8"/><path d="M48 26 V86 M30 42 H66 M20 66 a28 28 0 0 0 56 0"/></g><circle cx="78" cy="40" r="4" fill="none" stroke="#e8f1f2" stroke-width="2"/><circle cx="70" cy="24" r="2.5" fill="none" stroke="#e8f1f2" stroke-width="2"/></svg>`;
+  $("#endTitle").textContent = won ? "Victory" : "Defeat"; $("#endTitle").classList.toggle("lose", !won);
+  $("#endText").textContent = won ? "The enemy fleet is at the bottom of the sea" : `${(players[gameData.winner] || {}).name || "Your opponent"} sank your fleet`;
+  $("#endStats").innerHTML = `<div><b>${fired}</b><small>Shots</small></div><div><b>${fired ? Math.round(hits / fired * 100) : 0}%</b><small>Accuracy</small></div><div><b>${lost}</b><small>Ships lost</small></div>`;
+  if (!$("#eg")) { $("#endEnemy").innerHTML = chartHTML("eg", "enemy"); $("#endMine").innerHTML = chartHTML("mg"); }
+  const eg = $("#eg"), mg = $("#mg");
+  eg.querySelectorAll(".ship").forEach(e => e.remove()); mg.querySelectorAll(".ship").forEach(e => e.remove());
+  (secrets.opponentShips || []).forEach(s => placeShip(eg, s, "", { hull: "#c98a7a", deck: "#8f5b50", det: "#3a1d18", sub: "#6b3a32" }));
+  marks(eg, theirShots);
+  (secrets.myShips || []).forEach(s => placeShip(mg, s));
+  marks(mg, shotsAtMe());
+}
 
-  const ownGrid = document.getElementById("endedOwnGrid");
-  ownGrid.querySelectorAll(".ship-hull").forEach(el => el.remove());
-  ownGrid.querySelectorAll(".cell").forEach(c => c.classList.remove("hit", "miss"));
-  if (secretsData.myShips) {
-    secretsData.myShips.forEach(s => renderShipOverlay("endedOwnGrid", s.cells, shipIsHorizontal(s.cells)));
+// ---------- taps ----------
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.closest("#createBtn")) return createGame();
+  if (t.closest("#joinBtn")) return joinGame();
+  if (t.closest("#homeBtn")) { try { localStorage.removeItem("bsLast"); } catch (err) {} return location.reload(); }
+  const sb = t.closest("[data-style]"); if (sb) return setStyle(sb.dataset.style);
+  if (t.closest("#styleChip")) { const i = STYLES.findIndex(s => s[0] === style3d); return setStyle(STYLES[(i + 1) % STYLES.length][0]); }
+  if (t.closest("#readyBtn")) return submitFleet();
+  if (t.closest("#tgtBtn")) { if (isMyTurn()) openSheet("target"); return; }
+  if (t.closest("#fleetBtn")) return openSheet("fleet");
+  if (t.closest("[data-close]")) return closeSheets();
+  if (t.closest("#fire")) return fire();
+  const z = t.closest("[data-z]"); if (z) return zoom(z.dataset.z === "in" ? .85 : 1.18);
+  const arm = t.closest("[data-arm]"); if (arm) { armed = armed === arm.dataset.arm ? null : arm.dataset.arm; sel = null; return drawDeploy(); }
+  const act = t.closest("[data-act]");
+  if (act) {
+    const a = act.dataset.act; if (a === "random") return randomise();
+    const s = placed[sel]; if (!s) return;
+    if (a === "rm") { delete placed[sel]; sel = null; return drawDeploy(); }
+    if (a === "rot") { tryPlace(sel, cellsFor(s.cells[0], s.cells.length, !isHoriz(s.cells))); return drawDeploy(); }
+    const d = { up: -10, down: 10, left: -1, right: 1 }[a];
+    if ((a === "left" && s.cells[0] % 10 === 0) || (a === "right" && s.cells[s.cells.length - 1] % 10 === 9)) { tryPlace(sel, null); return; }
+    tryPlace(sel, cellsFor(s.cells[0] + d, s.cells.length, isHoriz(s.cells))); return drawDeploy();
   }
-  const shotsAtMe = (gameData.shots || {})[uid] || {};
-  Object.entries(shotsAtMe).forEach(([cellIdx, result]) => {
-    const cellEl = ownGrid.querySelector('.cell[data-idx="' + cellIdx + '"]');
-    if (cellEl) cellEl.classList.add(result);
-  });
+  const c = t.closest(".c");
+  if (c && c.closest("#dgrid")) {
+    const i = +c.dataset.i, hit = Object.values(placed).find(s => s.cells.includes(i));
+    if (armed) {
+      const len = SHIPS.find(s => s.name === armed).len, h = placed[armed] ? isHoriz(placed[armed].cells) : true;
+      const cells = cellsFor(i, len, h) || cellsFor(i, len, !h);
+      if (tryPlace(armed, cells)) { sel = armed; armed = null; drawDeploy(); const dd = $(`#dgrid .ship[data-ship="${sel}"]`); if (dd && !reduce) dd.animate([{ transform: "scale(1.25)", opacity: .3 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.3,1.4,.5,1)" }); }
+      return;
+    }
+    sel = hit ? (sel === hit.name ? null : hit.name) : null; return drawDeploy();
+  }
+  if (c && c.closest("#tgrid")) { const i = +c.dataset.i; if (!isMyTurn() || shotsAtThem()[i]) return; target = target === i ? null : i; return drawTarget(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "joinCodeInput") joinGame(); if (e.key === "Enter" && e.target.id === "nameInput") createGame(); });
+addEventListener("resize", () => resize3d());
+renderLanding();
 
-  const enemyGrid = document.getElementById("endedEnemyGrid");
-  enemyGrid.querySelectorAll(".ship-hull").forEach(el => el.remove());
-  enemyGrid.querySelectorAll(".cell").forEach(c => c.classList.remove("hit", "miss"));
-  if (secretsData.opponentShips) {
-    secretsData.opponentShips.forEach(s => renderShipOverlay("endedEnemyGrid", s.cells, shipIsHorizontal(s.cells)));
+// ---------- ship silhouettes (top-down, for the 2D charts) ----------
+function shipSVG(name, len, vertical, opt = {}) {
+  const L = len * 100, W = 100, hull = opt.hull || "#9fb1c1", deck = opt.deck || "#6f8394", det = opt.det || "#2b3a48";
+  const bow = `M 8 ${W * .5} Q 8 ${W * .18} 30 ${W * .16} L ${L - 70} ${W * .16} Q ${L - 14} ${W * .2} ${L - 4} ${W * .5} Q ${L - 14} ${W * .8} ${L - 70} ${W * .84} L 30 ${W * .84} Q 8 ${W * .82} 8 ${W * .5} Z`;
+  let parts = "";
+  if (name === "Carrier") parts = `<rect x="22" y="${W * .1}" width="${L - 70}" height="${W * .8}" rx="8" fill="${deck}"/><path d="M 40 ${W * .5} L ${L - 90} ${W * .5}" stroke="#f2f2f2" stroke-width="3" stroke-dasharray="14 10"/><rect x="${L * .55}" y="${W * .08}" width="${L * .12}" height="${W * .2}" rx="3" fill="${det}"/><path d="M 60 ${W * .3} L ${L * .45} ${W * .3}" stroke="#f0bd55" stroke-width="2"/>`;
+  if (name === "Battleship") parts = `<rect x="${L * .38}" y="${W * .3}" width="${L * .22}" height="${W * .4}" rx="5" fill="${deck}"/>${[L * .2, L * .72, L * .84].map(x => `<circle cx="${x}" cy="${W * .5}" r="${W * .14}" fill="${det}"/><rect x="${x}" y="${W * .46}" width="${W * .32}" height="${W * .08}" fill="${det}"/>`).join("")}`;
+  if (name === "Cruiser") parts = `<rect x="${L * .36}" y="${W * .3}" width="${L * .26}" height="${W * .4}" rx="5" fill="${deck}"/>${[L * .2, L * .78].map(x => `<circle cx="${x}" cy="${W * .5}" r="${W * .13}" fill="${det}"/><rect x="${x}" y="${W * .46}" width="${W * .28}" height="${W * .08}" fill="${det}"/>`).join("")}`;
+  if (name === "Submarine") parts = `<ellipse cx="${L * .45}" cy="${W * .5}" rx="${L * .1}" ry="${W * .16}" fill="${det}"/><path d="M 14 ${W * .5} L 2 ${W * .3} M 14 ${W * .5} L 2 ${W * .7}" stroke="${det}" stroke-width="6"/>`;
+  if (name === "Destroyer") parts = `<rect x="${L * .4}" y="${W * .32}" width="${L * .2}" height="${W * .36}" rx="4" fill="${deck}"/><circle cx="${L * .78}" cy="${W * .5}" r="${W * .12}" fill="${det}"/><rect x="${L * .78}" y="${W * .46}" width="${W * .24}" height="${W * .08}" fill="${det}"/>`;
+  const hullPath = name === "Submarine" ? `M 10 ${W * .5} Q 10 ${W * .24} 40 ${W * .22} L ${L - 50} ${W * .22} Q ${L - 6} ${W * .3} ${L - 6} ${W * .5} Q ${L - 6} ${W * .7} ${L - 50} ${W * .78} L 40 ${W * .78} Q 10 ${W * .76} 10 ${W * .5} Z` : bow;
+  const g = `<path d="${hullPath}" fill="${name === "Submarine" ? (opt.sub || "#3b4a57") : hull}" stroke="${opt.stroke || "#0b1622"}" stroke-width="5"/>${parts}`;
+  return vertical ? `<svg viewBox="0 0 ${W} ${L}" preserveAspectRatio="none"><g transform="translate(${W} 0) rotate(90)">${g}</g></svg>` : `<svg viewBox="0 0 ${L} ${W}" preserveAspectRatio="none">${g}</svg>`;
+}
+const shipIcon = (name, len) => `<svg viewBox="0 0 ${len * 100} 100" style="height:14px;width:${len * 14}px">${shipSVG(name, len, false).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
+
+// =====================================================================
+//  3D SEA: three stylised options
+// =====================================================================
+let R3 = null;
+const CELL = 1, pos = i => ({ x: (i % 10) - 4.5, z: Math.floor(i / 10) - 4.5 });
+function stop3d() { if (R3) { cancelAnimationFrame(R3.raf); R3.renderer.dispose(); R3 = null; } }
+function start3d(rebuild) {
+  const cv = $("#cv"); if (!cv || typeof THREE === "undefined") return;
+  if (R3 && !rebuild && R3.canvas === cv) return;
+  const keep = R3 && R3.style === style3d ? { az: R3.az, pol: R3.pol, rad: R3.rad } : null;  // a new style starts from its own camera
+  stop3d();
+  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .1, 200);
+  const tbl = style3d === "table";
+  R3 = { renderer, scene, camera, canvas: cv, style: style3d, fx: [], ships: {}, t0: performance.now(), az: keep ? keep.az : tbl ? .25 : .55, pol: keep ? keep.pol : tbl ? .8 : .92, rad: keep ? keep.rad : 17.5, water: null };
+  ({ toy: buildToy, table: buildTable, sonar: buildSonar })[style3d](R3);
+  MY_FLEET.forEach(s => { const g = buildShip(s, style3d); scene.add(g); R3.ships[s.name] = g; if (myLost(s)) { if (style3d === "sonar") sonarSink(g, s, true); else if (style3d === "toy") toyWreck(g, s, true); else g.userData.lostLater = true; } });
+  MY_FLEET.forEach(s => { const g = R3.ships[s.name]; if (g.userData.lostLater) tableWreck(g, s, true); });
+  R3.fires = {};
+  Object.entries(myHits).forEach(([i, v]) => permanentMark(+i, v));
+  orbit(cv); resize3d(); if (!keep) { const r = cv.getBoundingClientRect(), tall = r.width / r.height < .8; R3.rad = tbl ? (tall ? 28 : 20) : (tall ? 23 : 17); }
+  const loop = now => { if (!R3) return; R3.raf = requestAnimationFrame(loop); tick(now); };
+  R3.raf = requestAnimationFrame(loop);
+}
+function resize3d() { if (!R3) return; const r = R3.canvas.getBoundingClientRect(); if (!r.width) return; R3.renderer.setSize(r.width, r.height, false); R3.camera.aspect = r.width / r.height; R3.camera.updateProjectionMatrix(); }
+// the table view looks a little lower and to the left so the whole SUNK tray stays in shot
+function placeCam() { const { az, pol, rad, camera } = R3, [lx, lz] = R3.style === "table" ? [-1.2, 2.4] : [0, .3]; camera.position.set(lx + rad * Math.sin(pol) * Math.sin(az), rad * Math.cos(pol), lz + rad * Math.sin(pol) * Math.cos(az)); camera.lookAt(lx, -.2, lz); }
+function zoom(k) { if (R3) R3.rad = Math.max(10, Math.min(34, R3.rad * k)); }
+function orbit(cv) {
+  let p = null, pinch = null; const pts = new Map();
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); p = [e.clientX, e.clientY]; };
+  cv.onpointermove = e => {
+    if (!pts.has(e.pointerId) || !R3) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; return; }
+    R3.az -= (e.clientX - p[0]) * .008; R3.pol = Math.max(.35, Math.min(1.2, R3.pol - (e.clientY - p[1]) * .006)); p = [e.clientX, e.clientY];
+  };
+  cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); pinch = null; };
+  cv.onwheel = e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : .92); };
+}
+function tick(now) {
+  const t = (now - R3.t0) / 1000; placeCam();
+  if (R3.water) R3.water(t);
+  if (style3d !== "table") Object.values(R3.ships).forEach(g => { if (g.userData.sinking || g.userData.busy) return; g.position.y = g.userData.y0 + Math.sin(t * 1.3 + g.userData.ph) * .03; });
+  // effects started inside other effects are collected separately so none get lost
+  const list = R3.fx; R3.fx = []; const keep = list.filter(f => f(t, now) !== false); R3.fx = keep.concat(R3.fx);
+  R3.renderer.render(R3.scene, R3.camera);
+}
+
+// ---------- ship models, one shape, three finishes ----------
+function hullShape(L, W) {
+  const s = new THREE.Shape();
+  s.moveTo(-L / 2, -W / 2 * .8); s.quadraticCurveTo(-L / 2, -W / 2, -L / 2 + .2, -W / 2);
+  s.lineTo(L / 2 - .55, -W / 2); s.quadraticCurveTo(L / 2 - .1, -W / 2 * .6, L / 2, 0); s.quadraticCurveTo(L / 2 - .1, W / 2 * .6, L / 2 - .55, W / 2);
+  s.lineTo(-L / 2 + .2, W / 2); s.quadraticCurveTo(-L / 2, W / 2, -L / 2, W / 2 * .8); s.closePath(); return s;
+}
+function buildShip(ship, st) {
+  const n = ship.cells.length, L = n * CELL - .14, W = ship.name === "Submarine" ? .42 : ship.name === "Carrier" ? .66 : .56;
+  const g = new THREE.Group(), parts = [];
+  const add = (geo, role, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, null); m.position.set(x, y, z); m.userData.role = role; g.add(m); parts.push(m); return m; };
+  const ext = (shape, h, bevel) => { const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: !!bevel, bevelThickness: .04, bevelSize: .04, bevelSegments: 2 }); geo.rotateX(-Math.PI / 2); return geo; };
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (r1, r2, h, s = 10) => new THREE.CylinderGeometry(r1, r2, h, s);
+  const table = st === "table";
+  if (ship.name === "Submarine") {
+    const body = add(cyl(W / 2, W / 2, L - W, 12), "hull"); body.rotation.z = Math.PI / 2; body.position.y = .05; body.scale.set(1, 1, .8); [-1, 1].forEach(sg => { const e = add(new THREE.SphereGeometry(W / 2, 12, 8), "hull", sg * (L - W) / 2, .05, 0); e.scale.set(sg > 0 ? 1.6 : 1, .8, 1); });
+    add(box(.5, .3, .18), "super", -.1, .32, 0); add(cyl(.02, .02, .3, 6), "detail", -.05, .58, 0);
+    add(box(.08, .04, .5), "detail", -L / 2 + .15, .12, 0);
+  } else {
+    add(ext(hullShape(L, W), .28, table), "hull", 0, 0, 0);
+    add(ext(hullShape(L * .97, W * .86), .05, false), "deck", 0, .285, 0);
+    if (ship.name === "Carrier") {
+      add(box(L * .92, .06, W * 1.15), "deck", -.05, .35, 0);
+      add(box(L * .16, .34, .18), "super", L * .12, .55, W * .42); add(cyl(.015, .015, .4, 5), "detail", L * .12, .86, W * .42);
+      for (let k = 0; k < 4; k++) add(box(.3, .01, .02), "stripe", -L / 2 + .6 + k * .7, .392, 0);
+    } else {
+      const tiers = ship.name === "Battleship" ? 3 : 2; let y = .33, w = L * .2, d = W * .62;
+      for (let k = 0; k < tiers; k++) { add(box(w, .18, d), "super", -.1, y + .09, 0); y += .18; w *= .7; d *= .75; }
+      add(cyl(.015, .015, .5, 5), "detail", -.1, y + .25, 0); add(cyl(.07, .09, .24, 8), "super", -.42, .48, 0);
+      const tur = ship.name === "Battleship" ? [L * .3, L * .17, -L * .33] : ship.name === "Cruiser" ? [L * .28, -L * .3] : [L * .28];
+      tur.forEach((x, k) => { add(cyl(.13, .15, .12, 10), "turret", x, .39, 0); const b = add(cyl(.025, .025, .38, 6), "detail", x + (x > 0 ? .2 : -.2), .41, 0); b.rotation.z = Math.PI / 2; });
+    }
   }
-  const shotsAtThem = opponentUid ? ((gameData.shots || {})[opponentUid] || {}) : {};
-  Object.entries(shotsAtThem).forEach(([cellIdx, result]) => {
-    const cellEl = enemyGrid.querySelector('.cell[data-idx="' + cellIdx + '"]');
-    if (cellEl) cellEl.classList.add(result);
+  finish(g, parts, st, ship.name);
+  const p0 = pos(ship.cells[0]), p1 = pos(ship.cells[n - 1]);
+  g.position.set((p0.x + p1.x) / 2, 0, (p0.z + p1.z) / 2);
+  if (!isHoriz(ship.cells)) g.rotation.y = -Math.PI / 2;
+  g.userData.y0 = ship.name === "Submarine" ? -.06 : (st === "table" ? .02 : 0); g.userData.ph = Math.random() * 6; g.userData.name = ship.name; g.position.y = g.userData.y0;
+  return g;
+}
+let toonRamp = null;
+function ramp() { if (toonRamp) return toonRamp; const c = document.createElement("canvas"); c.width = 3; c.height = 1; const x = c.getContext("2d"); ["#74787e", "#bcbfc4", "#e4e6e8"].forEach((v, i) => { x.fillStyle = v; x.fillRect(i, 0, 1, 1); }); toonRamp = new THREE.CanvasTexture(c); toonRamp.minFilter = toonRamp.magFilter = THREE.NearestFilter; return toonRamp; }
+// Comic-book ink line: a slightly larger, back-facing black copy hugging the shape. It fades with its parent.
+function ink(m, w = .035) {
+  if (style3d !== "toy" || !m.geometry) return m;
+  const geo = m.geometry.clone(); geo.computeBoundingBox(); const bb = geo.boundingBox, c = new THREE.Vector3(), sz = new THREE.Vector3(); bb.getCenter(c); bb.getSize(sz);
+  geo.translate(-c.x, -c.y, -c.z); geo.scale(sz.x > 1e-3 ? (sz.x + 2 * w) / sz.x : 1, sz.y > 1e-3 ? (sz.y + 2 * w) / sz.y : 1, sz.z > 1e-3 ? (sz.z + 2 * w) / sz.z : 1); geo.translate(c.x, c.y, c.z);
+  const mat = new THREE.MeshBasicMaterial({ color: 0x141c26, side: THREE.BackSide, transparent: true, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
+  const o = new THREE.Mesh(geo, mat); o.userData.peg = true; o.onBeforeRender = () => { if (m.material && m.material.opacity !== undefined) mat.opacity = m.material.opacity; };
+  m.add(o); return m;
+}
+function finish(g, parts, st, name) {
+  if (st === "toy") {
+    // muted paint so nothing glares; every part gets an ink line and casts a shadow on the water
+    const C = { hull: name === "Submarine" ? 0x3b4652 : 0x76899a, deck: name === "Carrier" ? 0x56606a : 0xa98d62, super: 0xb5ad9c, turret: 0x5e6f7e, detail: 0x252d38, stripe: 0xcfc8b8 };
+    parts.forEach(m => { m.material = new THREE.MeshToonMaterial({ color: C[m.userData.role], gradientMap: ramp() }); m.castShadow = true; if (m.userData.role !== "stripe") ink(m, m.userData.role === "detail" ? .02 : .03); });
+  }
+  if (st === "table") {
+    const C = { hull: 0x23395b, deck: 0x3a5680, super: 0xd9a441, turret: 0x1a2b45, detail: 0xb98a2f, stripe: 0xeadfc4 };
+    parts.forEach(m => { m.material = new THREE.MeshStandardMaterial({ color: C[m.userData.role], roughness: m.userData.role === "super" || m.userData.role === "detail" ? .35 : .7, metalness: m.userData.role === "super" || m.userData.role === "detail" ? .6 : .05 }); });
+  }
+  if (st === "sonar") {
+    const fill = new THREE.MeshBasicMaterial({ color: 0x06202a, transparent: true, opacity: .85 }), line = new THREE.LineBasicMaterial({ color: 0x4cd6aa });
+    parts.forEach(m => { m.material = fill; const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 25), line); e.position.copy(m.position); e.rotation.copy(m.rotation); e.scale.copy(m.scale); e.userData.edge = true; g.add(e); });
+    g.userData.lineMat = line;
+  }
+}
+
+// ---------- option 1: toy diorama ----------
+function buildToy(R) {
+  const s = R.scene; R.canvas.parentElement.style.background = "linear-gradient(#bfe6ee 0%, #f3ead8 70%)";
+  s.add(new THREE.HemisphereLight(0xffffff, 0x88aacc, .7)); const sun = new THREE.DirectionalLight(0xfff1d6, .8); sun.position.set(-8, 9, 4); s.add(sun);
+  // crisp comic-style shadows from the sun
+  R.renderer.shadowMap.enabled = true; R.renderer.shadowMap.type = THREE.PCFShadowMap;
+  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 }); sun.shadow.bias = -.002;
+  // the ocean is a chunky slab, like a cut-away diorama block
+  const slabMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const slabGeo = new THREE.BoxGeometry(10.6, 2.2, 10.6, 1, 6, 1); const col = []; const p = slabGeo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = (p.getY(i) + 1.1) / 2.2; const c = new THREE.Color(0x24566b).lerp(new THREE.Color(0x5ea7b9), y); col.push(c.r, c.g, c.b); }
+  slabGeo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); const slab = new THREE.Mesh(slabGeo, slabMat); slab.position.y = -1.28; s.add(slab);
+  const sand = new THREE.Mesh(new THREE.BoxGeometry(10.9, .35, 10.9), new THREE.MeshToonMaterial({ color: 0xe6cf98, gradientMap: ramp() })); sand.position.y = -2.45; s.add(sand);
+  const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(10.6, 2.2, 10.6)), new THREE.LineBasicMaterial({ color: 0x0b3550 })); rim.position.y = -1.28; s.add(rim);
+  // a calm, soft-coloured sea so the ships stand out
+  const wg = new THREE.PlaneGeometry(10.6, 10.6, 40, 40); wg.rotateX(-Math.PI / 2);
+  const water = new THREE.Mesh(wg, new THREE.MeshLambertMaterial({ color: 0x3e7e90, emissive: 0x235f70, emissiveIntensity: .35 })); water.position.y = -.08; water.receiveShadow = true; s.add(water);
+  const base = Float32Array.from(wg.attributes.position.array);
+  R.water = t => { const a = wg.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const x = base[i], z = base[i + 2]; a[i + 1] = Math.sin(x * 1.2 + t * 1.2) * .02 + Math.cos(z * 1.0 + t * .9) * .02; } wg.attributes.position.needsUpdate = true; wg.computeVertexNormals(); };
+  // rope grid with buoys at the corners
+  const gl = []; for (let k = 0; k <= 10; k++) { const v = k - 5; gl.push(-5, .03, v, 5, .03, v, v, .03, -5, v, .03, 5); }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(gl, 3));
+  s.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .35 })));
+  [[-5, -5], [5, -5], [-5, 5], [5, 5]].forEach(([x, z], i) => { const b = new THREE.Group(); const m1 = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), new THREE.MeshToonMaterial({ color: i % 2 ? 0xe0533d : 0xffffff, gradientMap: ramp() })); const m2 = new THREE.Mesh(new THREE.ConeGeometry(.12, .35, 8), new THREE.MeshToonMaterial({ color: i % 2 ? 0xffffff : 0xe0533d, gradientMap: ramp() })); m2.position.y = .3; ink(m1); ink(m2); m1.castShadow = m2.castShadow = true; b.add(m1, m2); b.position.set(x, 0, z); s.add(b); R.fx.push(t => { b.position.y = Math.sin(t * 2 + i) * .05; b.rotation.z = Math.sin(t * 1.5 + i) * .1; }); });
+  // puffy clouds drifting round the diorama
+  const cm = new THREE.MeshToonMaterial({ color: 0xeef1f3, gradientMap: ramp() });
+  [[-7, 3.5, -5], [7.5, 4.2, -2], [-6, 4.8, 6]].forEach(([x, y, z], i) => { const c = new THREE.Group(); [[0, 0, 0, .9], [.8, -.1, .1, .65], [-.8, -.15, 0, .6], [.3, .35, 0, .6]].forEach(([a, b, d, r]) => { const m = ink(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), cm), .04); m.position.set(a, b, d); c.add(m); }); c.position.set(x, y, z); s.add(c); R.fx.push(t => { c.position.x = x + Math.sin(t * .2 + i) * .6; }); });
+  // little gulls
+  const gull = new THREE.Group(); const wm = new THREE.MeshBasicMaterial({ color: 0x2b3440, side: THREE.DoubleSide });
+  const w1 = new THREE.Mesh(new THREE.PlaneGeometry(.4, .08), wm), w2 = w1.clone(); w1.position.x = -.18; w2.position.x = .18; gull.add(w1, w2); s.add(gull);
+  R.fx.push(t => { gull.position.set(Math.cos(t * .4) * 6, 3.2, Math.sin(t * .4) * 6); gull.rotation.y = -t * .4; const f = Math.sin(t * 8) * .5; w1.rotation.z = f; w2.rotation.z = -f; });
+}
+// ---------- option 2: war-room plotting table ----------
+function tex(draw, w = 1024, h = 1024) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
+function buildTable(R) {
+  const s = R.scene; R.canvas.parentElement.style.background = "radial-gradient(ellipse at 50% 35%, #4a3322, #1a110b 75%)";
+  s.add(new THREE.AmbientLight(0xffe2b8, .45)); const lamp = new THREE.PointLight(0xffd59a, 1.2, 40); lamp.position.set(-2, 9, 2); s.add(lamp); const fill = new THREE.DirectionalLight(0x9fb8d0, .35); fill.position.set(6, 6, -6); s.add(fill);
+  const wood = tex((x, w, h) => { x.fillStyle = "#5a3a22"; x.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? "#61412a" : "#55361f"; x.fillRect(0, i * h / 8, w, h / 8 - 3); x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(0, (i + 1) * h / 8 - 3, w, 3); } for (let k = 0; k < 160; k++) { x.strokeStyle = "rgba(30,15,5,.25)"; x.beginPath(); const y = Math.random() * h; x.moveTo(0, y); x.bezierCurveTo(w / 3, y + 8, w * .6, y - 8, w, y + 3); x.stroke(); } });
+  const tbl = new THREE.Mesh(new THREE.BoxGeometry(18, .6, 18), new THREE.MeshStandardMaterial({ map: wood, roughness: .8 })); tbl.position.y = -.4; s.add(tbl);
+  // the admiralty chart pinned to the table
+  const chart = tex((x, w) => {
+    x.fillStyle = "#e9dcb8"; x.fillRect(0, 0, w, w); const g = x.createRadialGradient(w / 2, w / 2, w * .2, w / 2, w / 2, w * .75); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(120,80,30,.35)"); x.fillStyle = g; x.fillRect(0, 0, w, w);
+    const m = 92, cs = (w - m * 2) / 10; x.fillStyle = "rgba(60,120,150,.18)"; x.fillRect(m, m, w - m * 2, w - m * 2);
+    x.strokeStyle = "#3d5a6e"; x.lineWidth = 2; for (let k = 0; k <= 10; k++) { x.beginPath(); x.moveTo(m + k * cs, m); x.lineTo(m + k * cs, w - m); x.stroke(); x.beginPath(); x.moveTo(m, m + k * cs); x.lineTo(w - m, m + k * cs); x.stroke(); }
+    x.lineWidth = 5; x.strokeRect(m - 10, m - 10, w - m * 2 + 20, w - m * 2 + 20);
+    x.fillStyle = "#2b3f4e"; x.font = "bold 34px 'Share Tech Mono', monospace"; x.textAlign = "center"; x.textBaseline = "middle";
+    for (let k = 0; k < 10; k++) { x.fillText(COLS[k], m + cs * (k + .5), m / 2 + 4); x.fillText(String(k + 1), m / 2 - 6, m + cs * (k + .5)); }
+    x.save(); x.translate(w - 150, w - 150); x.strokeStyle = "#8a4b2c"; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 60, 0, Math.PI * 2); x.stroke(); x.fillStyle = "#8a4b2c"; for (let k = 0; k < 4; k++) { x.rotate(Math.PI / 2); x.beginPath(); x.moveTo(0, -70); x.lineTo(10, 0); x.lineTo(-10, 0); x.fill(); } x.restore();
+    x.fillStyle = "rgba(43,63,78,.7)"; x.font = "italic 26px Georgia"; x.fillText("ADMIRALTY CHART · NO. 27", w / 2, w - 40);
   });
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(11.9, 11.9), new THREE.MeshStandardMaterial({ map: chart, roughness: .95 })); paper.rotation.x = -Math.PI / 2; paper.rotation.z = .015; paper.position.set(0, -.09, 0); s.add(paper);
+  // brass pins in the corners, a pair of dividers and a mug ring for flavour
+  const brass = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: .8, roughness: .3 });
+  [[-5.7, -5.7], [5.7, -5.7], [-5.7, 5.7], [5.7, 5.7]].forEach(([x, z]) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .08, 12), brass); p.position.set(x, -.04, z); s.add(p); });
+  const dv = new THREE.Group(); const a1 = new THREE.Mesh(new THREE.CylinderGeometry(.04, .02, 3, 6), brass); a1.rotation.z = .25; a1.position.x = -.37; const a2 = a1.clone(); a2.rotation.z = -.25; a2.position.x = .37; dv.add(a1, a2); dv.rotation.x = Math.PI / 2; dv.rotation.z = .8; dv.position.set(-7.4, .05, -1); s.add(dv);
+  buildTray(R, wood);
+  R.water = null;
+}
+function buildTray(R, wood) {
+  // two rows: Carrier + Battleship at the back, Cruiser + Submarine + Destroyer at the front
+  const s = R.scene, z = 7.75, W = 9.8, D = 3.2, h = .34, t = .12, y = -.1;
+  R.tray = { x0: -W / 2 + t / 2, x1: W / 2 - t / 2, z0: z - D / 2 + t / 2, z1: z + D / 2 - t / 2, floor: y + .04 };
+  const wm = new THREE.MeshStandardMaterial({ map: wood, color: 0xb08a66, roughness: .7 });
+  const felt = new THREE.Mesh(new THREE.BoxGeometry(W, .04, D), new THREE.MeshStandardMaterial({ color: 0x2f4a3a, roughness: 1 })); felt.position.set(0, y + .02, z); s.add(felt);
+  [[0, z - D / 2, W + t, t], [0, z + D / 2, W + t, t]].forEach(([x, zz, w, d]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wm); m.position.set(x, y + h / 2, zz); s.add(m); });
+  [[-W / 2, z], [W / 2, z]].forEach(([x, zz]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(t, h, D), wm); m.position.set(x, y + h / 2, zz); s.add(m); });
+  // a brass plaque on the front
+  const plaque = tex((x, w, hh) => { const gr = x.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, "#f0c868"); gr.addColorStop(1, "#b5852c"); x.fillStyle = gr; x.fillRect(0, 0, w, hh); x.strokeStyle = "#6e4f17"; x.lineWidth = 8; x.strokeRect(8, 8, w - 16, hh - 16); x.fillStyle = "#3d2a0a"; x.font = "bold 96px 'Black Ops One', Impact, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("SUNK", w / 2, hh / 2 + 6); }, 512, 160);
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .34), new THREE.MeshStandardMaterial({ map: plaque, metalness: .5, roughness: .35 })); pl.position.set(0, y + h / 2, z + D / 2 + t / 2 + .005); s.add(pl);
+}
+// ---------- option 3: night sonar ----------
+function buildSonar(R) {
+  const s = R.scene; R.canvas.parentElement.style.background = "radial-gradient(ellipse at 50% 40%, #06202a, #02070b 75%)";
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: 0x04141c })); floor.rotation.x = -Math.PI / 2; floor.position.y = -.05; s.add(floor);
+  const gl = []; for (let k = 0; k <= 10; k++) { const v = k - 5; gl.push(-5, 0, v, 5, 0, v, v, 0, -5, v, 0, 5); }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(gl, 3)); s.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x1d6b58 })));
+  [5.6, 6.4, 7.6].forEach((r, i) => { const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + .03, 96), new THREE.MeshBasicMaterial({ color: 0x4cd6aa, transparent: true, opacity: .35 - i * .1 })); ring.rotation.x = -Math.PI / 2; s.add(ring); });
+  const sweep = tex((x, w) => { const g = x.createConicGradient ? x.createConicGradient(0, w / 2, w / 2) : null; if (g) { g.addColorStop(0, "rgba(76,214,170,.55)"); g.addColorStop(.12, "rgba(76,214,170,0)"); g.addColorStop(1, "rgba(76,214,170,0)"); x.fillStyle = g; x.beginPath(); x.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2); x.fill(); } }, 512, 512);
+  const sw = new THREE.Mesh(new THREE.CircleGeometry(7.6, 64), R.sweepMat = new THREE.MeshBasicMaterial({ map: sweep, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sw.rotation.x = -Math.PI / 2; sw.position.y = .01; s.add(sw);
+  R.fx.push(t => { sw.rotation.z = -t * 1.4; });
+  R.water = null;
+}
+
+// ---------- incoming fire ----------
+const sphere = (r, c, op = 1) => new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthWrite: false }));
+function anim(ms, f, done) { const t0 = performance.now(); R3.fx.push((t, now) => { const k = Math.min(1, (now - t0) / ms); f(k); if (k >= 1) { done && done(); return false; } }); }
+function attack(cell, res, done) {
+  const p = pos(cell), S = R3.scene;
+  const owner = MY_FLEET.find(s => s.cells.includes(cell)), g = owner ? R3.ships[owner.name] : null;
+  if (style3d === "table") {
+    // a marker peg drops in. On a hit its point goes into the ship itself, and the ship jolts.
+    const col = res === "hit" ? 0xd63a26 : 0xf4f1e8, peg = makePeg(col);
+    const y1 = res === "hit" && g ? surfaceY(g, p.x, p.z) - .12 : -.1;
+    peg.position.set(p.x, 7, p.z); S.add(peg);
+    anim(reduce ? 1 : 650, k => { peg.position.y = 7 + (y1 - 7) * k * k; }, () => {
+      peg.position.y = y1;
+      if (res === "hit" && g) { g.attach(peg); jolt(g, p); }
+      else { const ring = new THREE.Mesh(new THREE.RingGeometry(.2, .26, 24), new THREE.MeshBasicMaterial({ color: 0x3a2a1a, transparent: true, opacity: .5 })); ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, -.08, p.z); S.add(ring); anim(500, k => { ring.scale.setScalar(1 + k * 2); ring.material.opacity = .5 * (1 - k); }, () => S.remove(ring)); bounceAfter(peg, y1); }
+      done();
+    });
+    return;
+  }
+  if (style3d === "sonar") {
+    const c = res === "hit" ? 0xff9a45 : 0x4cd6aa;
+    const blip = sphere(.12, c); blip.position.set(p.x, 6, p.z); S.add(blip);
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p.x, 6, p.z), new THREE.Vector3(p.x, 0, p.z)]); const ln = new THREE.Line(lineGeo, new THREE.LineDashedMaterial({ color: c, dashSize: .2, gapSize: .15 })); ln.computeLineDistances(); S.add(ln);
+    anim(reduce ? 1 : 550, k => { blip.position.y = 6 - 6 * k; }, () => {
+      S.remove(ln); S.remove(blip);
+      // a hit: three small orange pings and the ship's outline flashes orange once
+      for (let r = 0; r < (res === "hit" ? 3 : 2); r++) { const ring = new THREE.Mesh(new THREE.RingGeometry(.1, .16, 32), new THREE.MeshBasicMaterial({ color: c, transparent: true })); ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, .02, p.z); S.add(ring); setTimeout(() => R3 && anim(700, k => { ring.scale.setScalar(1 + k * 4); ring.material.opacity = 1 - k; }, () => S.remove(ring)), r * 180); }
+      if (res === "hit" && g && g.userData.lineMat) { const m = g.userData.lineMat; const hot = new THREE.Color(0xff9a45), base = new THREE.Color(0x4cd6aa); anim(700, k => m.color.copy(hot).lerp(base, k)); }
+      permanentMark(cell, res); done();
+    });
+    return;
+  }
+  // toy: a cartoon shell arcs in, trailing puffs
+  const shell = new THREE.Group(); const sm = new THREE.MeshToonMaterial({ color: 0xe0533d, gradientMap: ramp() });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .36, 10), sm); const nose = new THREE.Mesh(new THREE.ConeGeometry(.09, .2, 10), new THREE.MeshToonMaterial({ color: 0xf2f2f2, gradientMap: ramp() })); nose.position.y = .28; ink(body, .025); ink(nose, .025); shell.add(body, nose); S.add(shell);
+  const a = new THREE.Vector3(-9, 7, -10), b = new THREE.Vector3(p.x, res === "hit" ? .4 : 0, p.z), mid = new THREE.Vector3((a.x + b.x) / 2, 9, (a.z + b.z) / 2);
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b); let last = 0;
+  anim(reduce ? 1 : 1000, k => { const q = curve.getPoint(k), q2 = curve.getPoint(Math.min(1, k + .02)); shell.position.copy(q); shell.lookAt(q2); shell.rotateX(Math.PI / 2);
+    if (k - last > .05) { last = k; const puff = sphere(.1, 0xffffff, .8); puff.position.copy(q); S.add(puff); anim(600, j => { puff.scale.setScalar(1 + j * 2); puff.material.opacity = .8 * (1 - j); }, () => S.remove(puff)); } }, () => {
+    S.remove(shell);
+    if (res === "miss") {
+      const col = ink(new THREE.Mesh(new THREE.CylinderGeometry(.12, .3, 1.4, 10, 1, false), new THREE.MeshToonMaterial({ color: 0xe8eef0, gradientMap: ramp(), transparent: true })), .03);
+      col.position.set(p.x, .7, p.z); S.add(col);
+      anim(900, k => { col.scale.set(1 + k * .5, Math.sin(Math.min(1, k * 1.4) * Math.PI) + .01, 1 + k * .5); col.position.y = col.scale.y * .7; col.material.opacity = 1 - Math.max(0, k - .6) / .4; }, () => S.remove(col));
+      for (let d = 0; d < 8; d++) { const drop = ink(sphere(.07, 0xe8eef0), .02); drop.position.set(p.x, .2, p.z); S.add(drop); const ang = d / 8 * Math.PI * 2, sp = .9 + Math.random() * .5; anim(800, k => { drop.position.set(p.x + Math.cos(ang) * k * sp, .2 + Math.sin(k * Math.PI) * 1.4, p.z + Math.sin(ang) * k * sp); }, () => S.remove(drop)); }
+    } else {
+      // a single hit: a small, quick flash and a spray of sparks; the ship shudders
+      [[0xfff1a8, .22], [0xffb347, .32]].forEach(([c, r], k2) => { const f = ink(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), new THREE.MeshToonMaterial({ color: c, gradientMap: ramp(), transparent: true })), .025); f.position.set(p.x, .5, p.z); S.add(f); anim(350 + k2 * 80, k => { f.scale.setScalar(.4 + k * 1.1); f.material.opacity = 1 - k; }, () => S.remove(f)); });
+      for (let d = 0; d < 7; d++) { const sp = sphere(.04, 0xffc24a); sp.position.set(p.x, .5, p.z); S.add(sp); const ang = Math.random() * Math.PI * 2, v = .5 + Math.random() * .5; anim(500, k => { sp.position.set(p.x + Math.cos(ang) * v * k, .5 + Math.sin(k * Math.PI) * .6, p.z + Math.sin(ang) * v * k); sp.material.opacity = 1 - k; }, () => S.remove(sp)); }
+      if (g) jolt(g, p);
+    }
+    permanentMark(cell, res); done();
+  });
+}
+let glowT = null;
+function glowTex() { if (glowT) return glowT; glowT = tex((x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, w); }, 128, 128); return glowT; }
+// The table pieces: a pin with its point at the origin
+function makePeg(col) {
+  const peg = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: col, roughness: .35 });
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(.05, .14, 8), mat); tip.rotation.x = Math.PI; tip.position.y = .07;
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .4, 8), mat); stem.position.y = .34;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.15, 14, 10), mat); head.position.y = .6;
+  [tip, stem, head].forEach(m => m.userData.peg = true); peg.userData.isPeg = true; peg.add(tip, stem, head); return peg;
+}
+// Where the top of a ship is under a point, so pins land on it rather than floating
+const ray = () => R3.ray || (R3.ray = new THREE.Raycaster());
+function surfaceY(g, x, z) {
+  g.updateMatrixWorld(true);
+  ray().set(new THREE.Vector3(x, 6, z), new THREE.Vector3(0, -1, 0));
+  const hits = ray().intersectObject(g, true).filter(h => h.object.isMesh && !h.object.userData.peg);
+  return hits.length ? hits[0].point.y : .33;
+}
+function bounceAfter(peg, y1) { anim(260, k => { peg.position.y = y1 + Math.sin(k * Math.PI) * .12; }); }
+// The ship takes the force of the blow: a quick dip and wobble, then settles
+function jolt(g, p) {
+  if (reduce) return;
+  g.userData.busy = true;
+  const y0 = g.userData.y0, side = Math.sign((p.x - g.position.x) + (p.z - g.position.z)) || 1;
+  anim(520, k => { const d = Math.sin(k * Math.PI * 3) * (1 - k); g.position.y = y0 - Math.abs(d) * .08; g.rotation.x = d * .07 * side; }, () => { g.position.y = y0; g.rotation.x = 0; g.userData.busy = false; });
+}
+// ---------- toy: the wreck's bow juts out of the water, with an oil slick, floating debris and a gull ----------
+function toyWreck(g, ship, instant) {
+  const S = R3.scene, n = ship.cells.length, L = n - .14, th = .95;
+  const p0 = pos(ship.cells[0]), p1 = pos(ship.cells[n - 1]), cx = (p0.x + p1.x) / 2, cz = (p0.z + p1.z) / 2;
+  g.userData.sinking = true; g.visible = true;
+  g.rotation.set(0, isHoriz(ship.cells) ? 0 : -Math.PI / 2, th);
+  const yF = .62 - (L / 2) * Math.sin(th) - .12;
+  g.position.set(cx, instant ? yF : yF - 1.4, cz);
+  const mats = M => new THREE.MeshToonMaterial({ color: M, gradientMap: ramp() });
+  // oil slick in the ship's shape, with a faint purple sheen at the edge
+  const oil = new THREE.Group(); oil.position.set(cx, -.035, cz); oil.rotation.y = g.rotation.y;
+  const slick = new THREE.Mesh(new THREE.CircleGeometry(.5, 40), new THREE.MeshBasicMaterial({ color: 0x1b2730, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  slick.rotation.x = -Math.PI / 2; slick.scale.set(L * 1.2, 1.5, 1);
+  const sheen = new THREE.Mesh(new THREE.RingGeometry(.42, .5, 40), new THREE.MeshBasicMaterial({ color: 0x9a8fd0, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+  sheen.rotation.x = -Math.PI / 2; sheen.scale.copy(slick.scale); oil.add(slick, sheen); S.add(oil);
+  // floating debris: planks, a crate and a life ring
+  const bits = [];
+  const add = (m, x, z) => { ink(m, .018); m.castShadow = true; const h = new THREE.Group(); h.add(m); h.position.set(cx + x, -.01, cz + z); h.userData.ph = Math.random() * 6; S.add(h); bits.push(h); return h; };
+  const along = (a, b) => isHoriz(ship.cells) ? [a, b] : [b, a];
+  add(new THREE.Mesh(new THREE.BoxGeometry(.36, .05, .1), mats(0xa58a5f)), ...along(-L * .3, .28));
+  add(new THREE.Mesh(new THREE.BoxGeometry(.28, .05, .09), mats(0x8f7550)), ...along(L * .05, -.3));
+  add(new THREE.Mesh(new THREE.BoxGeometry(.18, .16, .18), mats(0x8a6a42)), ...along(-L * .1, -.12));
+  const ringG = new THREE.Group(); const tor = new THREE.Mesh(new THREE.TorusGeometry(.12, .045, 8, 20), mats(0xd9533f)); tor.rotation.x = Math.PI / 2; ringG.add(tor);
+  for (let k = 0; k < 4; k++) { const band = new THREE.Mesh(new THREE.BoxGeometry(.05, .095, .1), mats(0xe8e2d6)); const a = k * Math.PI / 2; band.position.set(Math.cos(a) * .12, 0, Math.sin(a) * .12); band.rotation.y = -a; ringG.add(band); }
+  ink(tor, .018); const rh = new THREE.Group(); rh.add(ringG); rh.position.set(cx + along(L * .3, .2)[0], .0, cz + along(L * .3, .2)[1]); rh.userData.ph = 2; S.add(rh); bits.push(rh);
+  R3.fx.push(t => { if (!oil.parent) return false; bits.forEach((b, i) => { b.position.y = -.01 + Math.sin(t * 1.6 + b.userData.ph) * .025; b.rotation.y = Math.sin(t * .3 + i) * .6; b.rotation.z = Math.sin(t * 1.2 + i) * .08; }); });
+  // a gull that lands on the tip of the bow
+  const gull = new THREE.Group();
+  const body = ink(new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), mats(0xe6e9eb)), .015); body.scale.set(1.5, 1, 1);
+  const head = ink(new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), mats(0xe6e9eb)), .012); head.position.set(.11, .06, 0);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(.018, .07, 6), mats(0xf0b43c)); beak.rotation.z = -Math.PI / 2; beak.position.set(.17, .055, 0);
+  const wingM = mats(0x8d97a1), wl = ink(new THREE.Mesh(new THREE.BoxGeometry(.16, .015, .2), wingM), .01), wr = wl.clone(); wl.position.set(-.02, .03, .1); wr.position.set(-.02, .03, -.1);
+  gull.add(body, head, beak, wl, wr); S.add(gull);
+  const perch = () => { g.updateMatrixWorld(true); return g.localToWorld(new THREE.Vector3(L / 2 - .18, .36, 0)); };
+  let landed = instant;
+  if (instant) { const q = perch(); gull.position.copy(q); wl.rotation.x = wr.rotation.x = 0; }
+  R3.fx.push(t => { if (!gull.parent) return false; if (landed) { head.rotation.y = Math.sin(t * .7) * .5; gull.rotation.y = Math.sin(t * .2) * .4; } });
+  if (instant || reduce) { slick.material.opacity = .45; sheen.material.opacity = .3; if (reduce) { g.position.y = yF; const q = perch(); gull.position.copy(q); } return; }
+  bits.forEach(b => b.scale.setScalar(.001)); gull.visible = false;
+  // the bow bobs back up out of the water
+  anim(900, k => { const e = easeOutBack3(k); g.position.y = yF - 1.4 + 1.4 * e; slick.material.opacity = .45 * k; sheen.material.opacity = .3 * k; }, () => {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.3, .45, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true })); ring.rotation.x = -Math.PI / 2; ring.position.set(cx, -.02, cz); S.add(ring);
+    anim(600, k => { ring.scale.setScalar(1 + k * 2.5); ring.material.opacity = 1 - k; }, () => S.remove(ring));
+    bits.forEach((b, i) => setTimeout(() => R3 && anim(350, k => b.scale.setScalar(Math.max(.001, easeOutBack3(k)))), i * 120));
+    // the gull swoops in and folds its wings
+    setTimeout(() => { if (!R3) return; gull.visible = true; const end = perch(), start = end.clone().add(new THREE.Vector3(2.4, 2.2, -1.5)); gull.lookAt(end.x * 2 - start.x, end.y, end.z * 2 - start.z);
+      anim(1100, k => { gull.position.lerpVectors(start, end, 1 - Math.pow(1 - k, 2)); const f = Math.sin(k * 30) * .9 * (1 - k); wl.rotation.x = f; wr.rotation.x = -f; }, () => { wl.rotation.x = wr.rotation.x = 0; gull.rotation.set(0, 0, 0); landed = true; }); }, 700);
+  });
+}
+const easeOutBack3 = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+
+// ---------- war-room table: pins stay on the chart, a red pencil outline + SUNK stamp, and the piece lands in the tray ----------
+function tableWreck(g, ship, instant) {
+  const S = R3.scene, n = ship.cells.length;
+  const pins = [...g.children].filter(c => c.userData.isPeg);
+  const endRot = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
+  const dest = trayDest(g, ship.name, endRot);
+  g.userData.sinking = true;
+  if (instant || reduce) {
+    pins.forEach(pin => { S.attach(pin); pin.position.y = -.1; pin.rotation.set(0, 0, 0); });
+    pencilAndStamp(ship, true); g.position.copy(dest); g.quaternion.copy(endRot); return;
+  }
+  // timings: the pencil starts as the piece leaves, the stamp lands at ~1.3s, then the pins come down one by one
+  const PENCIL_AT = 150, STAMP_DONE = PENCIL_AT + 900 + 260;
+  setTimeout(() => R3 && pencilAndStamp(ship, false), PENCIL_AT);
+  // the flick knocks the red pins loose: they're tossed up, flip over and land upright in their squares
+  pins.forEach((pin, i) => {
+    S.attach(pin);
+    const from = pin.position.clone(), to = new THREE.Vector3(Math.round(from.x - .5) + .5, -.1, Math.round(from.z - .5) + .5);
+    const land = STAMP_DONE + 120 + i * 130, dur = land - 60, apex = 2.2 + Math.random() * .5, dir = Math.random() < .5 ? 1 : -1, yaw = (Math.random() - .5) * .6;
+    setTimeout(() => R3 && anim(dur, k => {
+      pin.position.x = from.x + (to.x - from.x) * k; pin.position.z = from.z + (to.z - from.z) * k;
+      pin.position.y = from.y + (to.y - from.y) * k + 4 * apex * k * (1 - k);
+      const f = k < .15 ? 0 : Math.min(1, (k - .15) / .75); pin.rotation.set(dir * Math.PI * 2 * (1 - Math.pow(1 - f, 2)), yaw * k, 0);
+    }, () => { pin.position.copy(to); pin.rotation.set(0, yaw, 0); anim(220, k => { pin.position.y = -.1 + Math.sin(k * Math.PI) * .07 * (1 - k); }); }), 60);
+  });
+  // one smooth flick straight towards the SUNK tray: a small pull-back, then an arc that lands on its side
+  const start = g.position.clone(), q0 = g.quaternion.clone(), back = new THREE.Vector3(0, 0, -1).multiplyScalar(.28);
+  const turns = new THREE.Quaternion(), spinDir = Math.random() < .5 ? 1 : -1;
+  anim(220, k => { g.position.copy(start).addScaledVector(back, Math.sin(k * Math.PI / 2)); g.rotation.x = -.12 * k; }, () => {
+    const s0 = g.position.clone(), dist = s0.distanceTo(dest), peak = 1.6 + dist * .12;
+    anim(900 + dist * 40, k => {
+      g.position.lerpVectors(s0, dest, k); g.position.y = s0.y + (dest.y - s0.y) * k + 4 * peak * k * (1 - k);
+      turns.setFromEuler(new THREE.Euler(0, spinDir * Math.PI * 2 * k, 0));
+      g.quaternion.copy(q0).premultiply(turns).slerp(endRot, Math.pow(k, 2.2));
+    }, () => { g.position.copy(dest); g.quaternion.copy(endRot); anim(260, k => { g.position.y = dest.y + Math.sin(k * Math.PI) * .12 * (1 - k); }); });
+  });
+}
+// Every ship has its own spot in the tray, so wrecks never pile up whatever order they sink in.
+// The spot is worked out from the model's real size on its side, so nothing pokes past the walls.
+const TRAY_ROWS = [["Carrier", "Battleship"], ["Cruiser", "Submarine", "Destroyer"]];
+function trayDest(g, name, rot) {
+  const T = R3.tray, p0 = g.position.clone(), q0 = g.quaternion.clone();
+  g.position.set(0, 0, 0); g.quaternion.copy(rot); g.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  g.traverse(o => { if (o.isMesh && !o.userData.isPeg && !(o.material && o.material.depthWrite === false)) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+  g.position.copy(p0); g.quaternion.copy(q0); g.updateMatrixWorld(true);
+  const row = Math.max(0, TRAY_ROWS.findIndex(r => r.includes(name))), names = TRAY_ROWS[row], i = Math.max(0, names.indexOf(name));
+  const len = n => (SHIPS.find(s => s.name === n) || { len: 3 }).len;
+  // spread the row's ships evenly across the tray, each centred in its own slot
+  const total = names.reduce((a, n) => a + len(n), 0), gapX = (T.x1 - T.x0 - total) / (names.length + 1);
+  const slotLeft = T.x0 + gapX * (i + 1) + names.slice(0, i).reduce((a, n) => a + len(n), 0);
+  const gapZ = .14, rowH = (T.z1 - T.z0 - gapZ * 3) / 2, bandZ0 = T.z0 + gapZ + row * (rowH + gapZ);
+  return new THREE.Vector3(slotLeft + len(name) / 2 - (box.min.x + box.max.x) / 2, T.floor - box.min.y, bandZ0 + rowH / 2 - (box.min.z + box.max.z) / 2);
+}
+function pencilAndStamp(ship, instant) {
+  const S = R3.scene, rows = ship.cells.map(c => Math.floor(c / 10)), cols = ship.cells.map(c => c % 10);
+  const x0 = Math.min(...cols) - 5 - .12, x1 = Math.max(...cols) - 4 + .12, z0 = Math.min(...rows) - 5 - .12, z1 = Math.max(...rows) - 4 + .12;
+  const W = x1 - x0, H = z1 - z0, PX = 96, cw = Math.round(W * PX), ch = Math.round(H * PX);
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d"); const t = new THREE.CanvasTexture(c);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  plane.rotation.x = -Math.PI / 2; plane.position.set((x0 + x1) / 2, -.085, (z0 + z1) / 2); S.add(plane);
+  // a wobbly rounded outline, gone over twice like a real pencil
+  const pts = []; const r = 22, m = 10; let seed = ship.cells[0] * 7 + 3; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280 - .5);
+  const corner = (cx2, cy2, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + i / 6 * Math.PI / 2; pts.push([cx2 + Math.cos(a) * r, cy2 + Math.sin(a) * r]); } };
+  corner(cw - m - r, m + r, -Math.PI / 2); corner(cw - m - r, ch - m - r, 0); corner(m + r, ch - m - r, Math.PI / 2); corner(m + r, m + r, Math.PI); pts.push(pts[0]);
+  const dense = []; for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.round(d / 8)); for (let s = 0; s < steps; s++) dense.push([a[0] + (b[0] - a[0]) * s / steps, a[1] + (b[1] - a[1]) * s / steps]); }
+  const passes = [dense.map(([u, v]) => [u + rnd() * 3, v + rnd() * 3]), dense.map(([u, v]) => [u + rnd() * 4 + 1.5, v + rnd() * 4 - 1])];
+  const draw = k => { x.clearRect(0, 0, cw, ch); x.strokeStyle = "rgba(196,40,30,.85)"; x.lineCap = "round"; x.lineJoin = "round";
+    passes.forEach((ps, pi) => { const upto = Math.floor(Math.max(0, Math.min(1, k * 2 - pi * .6)) * ps.length); if (upto < 2) return; x.lineWidth = pi ? 3 : 4.5; x.beginPath(); x.moveTo(ps[0][0], ps[0][1]); for (let i = 1; i < upto; i++) x.lineTo(ps[i][0], ps[i][1]); x.stroke(); });
+    t.needsUpdate = true; };
+  // the SUNK stamp in red ink
+  const st = tex((y, w, h) => { y.translate(w / 2, h / 2); y.rotate(-.18); y.strokeStyle = "rgba(196,40,30,.9)"; y.lineWidth = 12; y.strokeRect(-w * .42, -h * .3, w * .84, h * .6); y.lineWidth = 4; y.strokeRect(-w * .38, -h * .22, w * .76, h * .44); y.fillStyle = "rgba(196,40,30,.9)"; y.font = "bold 150px 'Black Ops One', Impact, sans-serif"; y.textAlign = "center"; y.textBaseline = "middle"; y.fillText("SUNK", 0, 8);
+    y.globalCompositeOperation = "destination-out"; for (let i = 0; i < 260; i++) { y.fillStyle = `rgba(0,0,0,${Math.random() * .6})`; y.fillRect((Math.random() - .5) * w, (Math.random() - .5) * h, 2 + Math.random() * 5, 2 + Math.random() * 3); } }, 512, 320);
+  const sw = Math.min(2.2, Math.max(W, H) * .7), stamp = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * .625), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+  stamp.rotation.x = -Math.PI / 2; stamp.rotation.z = W > H ? 0 : Math.PI / 2; stamp.position.set((x0 + x1) / 2, -.08, (z0 + z1) / 2); S.add(stamp);
+  if (instant || reduce) { draw(1); return; }
+  draw(0); stamp.visible = false;
+  anim(900, k => draw(k), () => { stamp.visible = true; anim(260, k => { stamp.scale.setScalar(1.7 - .7 * k); stamp.material.opacity = k; }); });
+}
+
+// ---------- sonar sink: alarm, break-up as it dips below the depth line, then a wreck that stays ----------
+function sonarSink(g, ship, instant) {
+  const S = R3.scene; g.userData.sinking = true;
+  if (!instant) clearFires(ship);
+  // drop the orange damage glows that were riding on the ship
+  [...g.children].filter(c => c.renderOrder === 6).forEach(c => g.remove(c));
+  const lineMat = g.userData.lineMat, fills = [...new Set(g.children.filter(c => c.isMesh).map(c => c.material))];
+  const edges = g.children.filter(c => c.userData.edge);
+  const dash = new THREE.LineDashedMaterial({ color: 0xff3b2f, dashSize: .5, gapSize: .02, transparent: true });
+  const toDashed = () => edges.forEach(e => { e.material = dash; e.computeLineDistances(); });
+  const y0 = g.userData.y0, x0 = g.position.x, z0 = g.position.z;
+  const wreckMarks = () => {
+    // a red ✕ on the seabed and a small WRECK label
+    const xm = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, depthTest: false });
+    [Math.PI / 4, -Math.PI / 4].forEach(r => { const bar = new THREE.Mesh(new THREE.PlaneGeometry(.55, .07), m); bar.rotation.set(-Math.PI / 2, 0, r); xm.add(bar); });
+    xm.position.set(x0, .05, z0); xm.renderOrder = 7; S.add(xm);
+    const lab = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex("WRECK"), transparent: true, depthTest: false })); lab.scale.set(1.1, .3, 1); lab.position.set(x0, .55, z0); lab.renderOrder = 8; S.add(lab);
+    if (!instant && !reduce) anim(500, k => { m.opacity = k; lab.material.opacity = k; lab.position.y = .4 + .15 * k; });
+  };
+  const settle = () => { g.rotation.z = 0; g.position.set(x0, -.03, z0); g.scale.y = .3; dash.dashSize = .09; dash.gapSize = .12; dash.opacity = .85; fills.forEach(f => { f.opacity = .2; }); };
+  if (instant || reduce) { toDashed(); settle(); wreckMarks(); return; }
+  // 1. alarm: the outline flashes red, a red shockwave rolls across the board, the sweep blushes red
+  const big = new THREE.Mesh(new THREE.RingGeometry(.3, .45, 64), new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true })); big.rotation.x = -Math.PI / 2; big.position.set(x0, .03, z0); S.add(big);
+  anim(900, k => { big.scale.setScalar(1 + k * 22); big.material.opacity = 1 - k; }, () => S.remove(big));
+  if (R3.sweepMat) anim(800, k => R3.sweepMat.color.setRGB(1, .4 + .6 * k, .4 + .6 * k));
+  const green = lineMat.color.clone();
+  anim(450, k => { lineMat.color.set(Math.floor(k * 6) % 2 ? 0x3a0d0a : 0xff3b2f); }, () => {
+    // 2. the signal breaks up into dashes as the ship tips bow-first below the depth line
+    toDashed(); let lastB = 0;
+    anim(850, k => {
+      dash.dashSize = .5 - .41 * k; dash.gapSize = .02 + .1 * k;
+      fills.forEach(f => { f.opacity = .85 - .65 * k; });
+      g.rotation.z = -.32 * Math.sin(Math.min(1, k * 1.3) * Math.PI / 2); g.position.y = y0 - .22 * k;
+      if (k - lastB > .12) { lastB = k; const b = new THREE.Mesh(new THREE.RingGeometry(.05, .08, 16), new THREE.MeshBasicMaterial({ color: 0x9ff3dc, transparent: true, depthTest: false })); b.position.set(x0 + (Math.random() - .5) * 1.2, .1, z0 + (Math.random() - .5) * .5); b.lookAt(R3.camera.position); S.add(b); anim(700, j => { b.position.y = .1 + j * .9; b.material.opacity = 1 - j; }, () => S.remove(b)); }
+    }, () => {
+      // 3. it settles flat on the seabed as a dashed red wreck that stays for the rest of the game
+      const rz = g.rotation.z, py = g.position.y;
+      anim(400, k => { g.rotation.z = rz * (1 - k); g.position.y = py + (-.03 - py) * k; g.scale.y = 1 - .7 * k; }, () => { settle(); wreckMarks(); });
+    });
+  });
+}
+let labelCache = {};
+function labelTex(t) { if (labelCache[t]) return labelCache[t]; return labelCache[t] = tex((x, w, h) => { x.font = "64px 'Black Ops One', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "rgba(20,4,2,.75)"; x.fillRect(40, 18, w - 80, h - 36); x.strokeStyle = "#ff3b2f"; x.lineWidth = 5; x.strokeRect(40, 18, w - 80, h - 36); x.fillStyle = "#ff5a45"; x.fillText(t, w / 2, h / 2 + 4); }, 512, 140); }
+// Lasting marks: a small fire on hit ships, a little marker buoy for misses
+function permanentMark(cell, res) {
+  if (!R3) return; const p = pos(cell), S = R3.scene;
+  const owner = MY_FLEET.find(s => s.cells.includes(cell)), g = owner ? R3.ships[owner.name] : null;
+  if (style3d === "table") {
+    const peg = makePeg(res === "hit" ? 0xd63a26 : 0xf4f1e8);
+    if (res === "hit" && g && !g.userData.sinking) { peg.position.set(p.x, surfaceY(g, p.x, p.z) - .12, p.z); S.add(peg); g.attach(peg); }
+    else { peg.position.set(p.x, -.1, p.z); S.add(peg); }
+    return;
+  }
+  if (style3d === "sonar") {
+    if (res !== "hit") { const m = new THREE.Mesh(new THREE.RingGeometry(.18, .26, 24), new THREE.MeshBasicMaterial({ color: 0x2a8f74, transparent: true })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, .03, p.z); S.add(m); return; }
+    if (g && (!g.visible || g.userData.sinking)) return;
+    // a warm glow on the board, drawn on top so the ship can't hide it
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: glowTex(), color: 0xff8a3d, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+    glow.rotation.x = -Math.PI / 2; glow.position.set(p.x, .02, p.z); glow.renderOrder = 5; S.add(glow); R3.fires[cell] = glow;
+    // and the damaged section of the ship itself lights up orange
+    const W = (MY_FLEET.find(s => s.cells.includes(cell)) || {}).name === "Submarine" ? .5 : .7;
+    const seg = new THREE.Group(), bx = new THREE.BoxGeometry(.92, .46, W);
+    const fillM = new THREE.MeshBasicMaterial({ color: 0xff7a30, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false });
+    const lineM = new THREE.LineBasicMaterial({ color: 0xffb070, transparent: true });
+    seg.add(new THREE.Mesh(bx, fillM), new THREE.LineSegments(new THREE.EdgesGeometry(bx), lineM)); seg.position.set(p.x, .23, p.z); seg.renderOrder = 6; S.add(seg); if (g) g.attach(seg);
+    R3.fx.push(t => { if (!glow.parent) return false; const k = .5 + Math.sin(t * 5 + cell) * .5; glow.material.opacity = .55 + .45 * k; fillM.opacity = .2 + .3 * k; lineM.opacity = .6 + .4 * k; });
+    return;
+  }
+  if (res === "miss") { const b = ink(new THREE.Mesh(new THREE.CylinderGeometry(.08, .12, .22, 8), new THREE.MeshToonMaterial({ color: 0xdfe3e6, gradientMap: ramp() })), .02); b.castShadow = true; b.position.set(p.x, .06, p.z); S.add(b); R3.fx.push(t => { b.position.y = .06 + Math.sin(t * 2.2 + cell) * .03; }); return; }
+  if (g && (!g.visible || g.userData.sinking)) return;
+  const fire = new THREE.Group(); [[0xffb347, .12, .34], [0xe0533d, .08, .24]].forEach(([c, r, h]) => { const f = ink(new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), new THREE.MeshToonMaterial({ color: c, gradientMap: ramp() })), .018); f.position.y = h / 2; fire.add(f); });
+  fire.position.set(p.x, .34, p.z); S.add(fire); R3.fires[cell] = fire;
+  R3.fx.push(t => { if (!fire.parent) return false; fire.scale.set(1 + Math.sin(t * 13 + cell) * .12, 1 + Math.sin(t * 17 + cell) * .25, 1); });
+  let last = 0; R3.fx.push((t) => { if (!fire.parent) return false; if (t - last > .5) { last = t; const s2 = ink(new THREE.Mesh(new THREE.IcosahedronGeometry(.1, 0), new THREE.MeshToonMaterial({ color: 0x6a727c, gradientMap: ramp(), transparent: true })), .022); s2.position.set(p.x, .7, p.z); S.add(s2); anim(1500, k => { s2.position.y = .7 + k * 1.5; s2.position.x = p.x + k * .3; s2.scale.setScalar(1 + k * 1.8); s2.material.opacity = .85 * (1 - k); }, () => S.remove(s2)); } });
+}
+function clearFires(ship) { ship.cells.forEach(c => { const f = R3.fires[c]; if (f && f.parent) f.parent.remove(f); delete R3.fires[c]; }); }
+function sinkShip(g, ship) {
+  if (!g) return; g.userData.sinking = true; const S = R3.scene;
+  if (style3d === "sonar") { sonarSink(g, ship); return; }
+  if (style3d === "table") { tableWreck(g, ship, false); return; }
+  // toy: the blow that sinks it is a big explosion, debris flies, and the ship goes down fast
+  setTimeout(() => {
+    if (!R3) return;
+    const c = g.position;
+    [[0xfff1a8, .6], [0xffb347, .85], [0xe0533d, 1.1]].forEach(([col, r], k2) => { const f = ink(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), new THREE.MeshToonMaterial({ color: col, gradientMap: ramp(), transparent: true })), .05); f.position.set(c.x, .6, c.z); S.add(f); anim(650 + k2 * 120, k => { f.scale.setScalar(.3 + k * 1.5); f.rotation.y = k * 2; f.material.opacity = 1 - k; }, () => S.remove(f)); });
+    const shock = new THREE.Mesh(new THREE.RingGeometry(.3, .6, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true })); shock.rotation.x = -Math.PI / 2; shock.position.set(c.x, .05, c.z); S.add(shock); anim(700, k => { shock.scale.setScalar(1 + k * 6); shock.material.opacity = 1 - k; }, () => S.remove(shock));
+    for (let d = 0; d < 9; d++) { const db = ink(new THREE.Mesh(new THREE.BoxGeometry(.12, .06, .18), new THREE.MeshToonMaterial({ color: d % 2 ? 0x76899a : 0x2b3440, gradientMap: ramp() })), .02); db.position.set(c.x, .5, c.z); S.add(db); const ang = Math.random() * Math.PI * 2, v = 1 + Math.random() * 1.4, up = 1.4 + Math.random(); anim(900, k => { db.position.set(c.x + Math.cos(ang) * v * k, .5 + up * k - 2.6 * k * k, c.z + Math.sin(ang) * v * k); db.rotation.x = k * 8; db.rotation.y = k * 6; }, () => S.remove(db)); }
+    for (let d = 0; d < 6; d++) { const sm2 = ink(new THREE.Mesh(new THREE.IcosahedronGeometry(.3, 0), new THREE.MeshToonMaterial({ color: 0x6a727c, gradientMap: ramp(), transparent: true })), .04); sm2.position.set(c.x + (Math.random() - .5) * 1.2, .8, c.z + (Math.random() - .5) * .6); S.add(sm2); anim(1600, k => { sm2.position.y = .8 + k * 2.4; sm2.scale.setScalar(1 + k * 1.6); sm2.material.opacity = .9 * (1 - k); }, () => S.remove(sm2)); }
+    clearFires(ship);
+    const y0 = g.position.y, rz0 = g.rotation.z;
+    anim(reduce ? 1 : 1100, k => { g.rotation.z = rz0 + k * .5; g.rotation.x = k * .35; g.position.y = y0 - k * k * 1.9;
+      if (Math.random() < .5) { const bub = sphere(.07, 0xffffff, .9); bub.position.set(c.x + (Math.random() - .5) * 1.4, .02, c.z + (Math.random() - .5) * .6); S.add(bub); anim(500, j => { bub.position.y = .02 + j * .35; bub.material.opacity = .9 * (1 - j); }, () => S.remove(bub)); } }, () => toyWreck(g, ship, false));
+  }, reduce ? 0 : 280);
 }
 </script>
-<script src="battleship-3d-scenes.js"></script>
 </body>
 </html>
