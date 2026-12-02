@@ -181,6 +181,68 @@
   .stats div { background: #0f2236; border: 1px solid #2f4d6b; border-radius: 4px; padding: 8px 4px; text-align: center; }
   .stats b { display: block; font: 400 24px "Black Ops One"; color: #fff; }
   .stats small { font-size: 12px; color: var(--mute); letter-spacing: .06em; text-transform: uppercase; }
+  /* ================= BIG SCREENS AND FOLDABLES =================
+     On a wide screen (an unfolded iPhone Duo, an iPad) the enemy chart sits beside your 3D sea instead of in a pop-up sheet.
+     Half-folded, the crease splits the battle like the real board game: your sea on one half, the targeting chart on the other. */
+  .duo-tip { display: none; margin: 8px 0 0; font-size: 14px; color: var(--khaki); }
+  .duo-tip.on { display: block; }
+  .duo-tip b { color: var(--brass); }
+
+  /* shared by every wide layout */
+  #screen-battle .battle.wide { display: grid; max-width: none !important; gap: 0 12px; }
+  #screen-battle .battle.wide #tgtBtn, #screen-battle .battle.wide #sh-target [data-close] { display: none; }
+  #screen-battle .battle.wide .bt-bot { display: flex; justify-content: flex-end; align-items: flex-end; padding: 0 12px 12px 0; }
+  #screen-battle .battle.wide .fleetbtn { width: auto; flex-direction: row; gap: 8px; padding: 6px 14px; font: 600 16px "Barlow Condensed"; letter-spacing: .05em; }
+  #screen-battle .battle.wide #sh-target { position: relative; inset: auto; transform: none; transition: none; z-index: 1; margin: 0; max-width: none; border-radius: 6px; border: 1px solid #2f4d6b; background: linear-gradient(#15304d, #0e1f33); }
+  #screen-battle .battle.wide .stage3d { min-height: 0; border-radius: 6px; overflow: hidden; }
+  #screen-battle .battle.wide #sh-fleet { max-width: 520px; }
+
+  /* unfolded and upright: sea on top, chart underneath */
+  #screen-battle .battle.open-tall { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top fleet" "stage stage" "target target"; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+  #screen-battle .battle.open-tall .bt-top { grid-area: top; padding: 12px 0 8px; }
+  #screen-battle .battle.open-tall .bt-bot { grid-area: fleet; align-items: flex-start; padding: 12px 0 0; }
+  #screen-battle .battle.open-tall .stage3d { grid-area: stage; }
+  #screen-battle .battle.open-tall #sh-target { grid-area: target; margin: 10px 0 max(12px, env(safe-area-inset-bottom, 0px)); }
+  #screen-battle .battle.open-tall #sh-target, #screen-battle .battle.laptop #sh-target { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "chart head" "chart coord" "chart fire"; column-gap: 16px; align-items: start; }
+  #screen-battle .battle.open-tall #sh-target .sh, #screen-battle .battle.laptop #sh-target .sh { grid-area: head; }
+  #screen-battle .battle.open-tall #targetChart, #screen-battle .battle.laptop #targetChart { grid-area: chart; }
+  #screen-battle .battle.open-tall #coord, #screen-battle .battle.laptop #coord { grid-area: coord; text-align: left; }
+  #screen-battle .battle.open-tall #fire, #screen-battle .battle.laptop #fire { grid-area: fire; align-self: start; }
+  #screen-battle .battle.open-tall #sh-target .chart { width: min(340px, 36dvh, 55vw); margin: 0; }
+
+  /* unfolded and sideways: sea on the left, command panel on the right */
+  #screen-battle .battle.open-wide { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "stage top" "stage target" "stage fleet"; padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+  #screen-battle .battle.open-wide .bt-top { grid-area: top; padding: 0 0 8px; }
+  #screen-battle .battle.open-wide .stage3d { grid-area: stage; }
+  #screen-battle .battle.open-wide #sh-target { grid-area: target; overflow: auto; padding: 8px 10px 10px; }
+  #screen-battle .battle.open-wide #sh-target .chart { max-width: min(330px, calc(100dvh - 250px)); }
+  #screen-battle .battle.open-wide .bt-bot { grid-area: fleet; padding: 8px 0 0; }
+
+  /* half-folded like a laptop: sea on the top half, chart on the bottom half, nothing on the crease */
+  #screen-battle .battle.laptop { gap: 0; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: env(viewport-segment-height 0 0, 50dvh) calc(env(viewport-segment-top 0 1, 50dvh) - env(viewport-segment-bottom 0 0, 50dvh)) minmax(0, 1fr);
+    grid-template-areas: "stage stage" "hinge hinge" "target fleet"; padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+  #screen-battle .battle.laptop .stage3d { grid-area: stage; border-radius: 0; }
+  #screen-battle .battle.laptop .bt-top { grid-area: stage; align-self: start; z-index: 3; padding: max(8px, env(safe-area-inset-top, 0px)) 12px 0; pointer-events: none; flex-direction: row; align-items: center; gap: 12px; }
+  #screen-battle .battle.laptop .bt-top .status { pointer-events: auto; background: rgba(19,40,61,.88); flex: none; }
+  #screen-battle .battle.laptop .bt-top .tallies { flex: 1; justify-content: flex-end; gap: 16px; text-shadow: 0 1px 2px #000; }
+  #screen-battle .battle.laptop .stage3d .zoom { top: auto; bottom: 10px; }
+  #screen-battle .battle.laptop .stage3d .tag3d { top: auto; bottom: 10px; }
+  #screen-battle .battle.laptop #sh-target { grid-area: target; border: 0; border-radius: 0; background: linear-gradient(#15304d, #0e1f33); padding: 10px 12px max(10px, env(safe-area-inset-bottom, 0px)); }
+  #screen-battle .battle.laptop #sh-target .chart { width: calc(env(viewport-segment-height 0 1, 50dvh) - 30px); max-width: 360px; margin: 0; }
+  #screen-battle .battle.laptop #fire { max-width: 320px; }
+  #screen-battle .battle.laptop .bt-bot { grid-area: fleet; background: linear-gradient(#15304d, #0e1f33); padding: 0 12px max(12px, env(safe-area-inset-bottom, 0px)) 0; }
+  #screen-battle .battle.laptop #sh-fleet { max-height: env(viewport-segment-height 0 1, 50dvh); overflow: auto; }
+
+  /* half-folded like a book: sea on the left page, chart on the right page */
+  #screen-battle .battle.book { gap: 0;
+    grid-template-columns: env(viewport-segment-width 0 0, 50vw) calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw)) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top hinge target" "stage hinge target" "stage hinge fleet"; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+  #screen-battle .battle.book .bt-top { grid-area: top; padding: 12px 10px 8px max(10px, env(safe-area-inset-left, 0px)); }
+  #screen-battle .battle.book .stage3d { grid-area: stage; border-radius: 0; }
+  #screen-battle .battle.book #sh-target { grid-area: target; align-self: center; margin: 12px max(10px, env(safe-area-inset-right, 0px)) 0 10px; }
+  #screen-battle .battle.book .bt-bot { grid-area: fleet; padding: 8px max(10px, env(safe-area-inset-right, 0px)) 12px 0; }
+
   @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { animation: none !important; transition: none !important; } }
 
 </style>
@@ -196,7 +258,7 @@
     <button class="btn red" id="createBtn"></button>
     <div class="plate" style="margin-top:14px"><h3>Join a fleet</h3><div style="display:flex;gap:8px"><input class="inp mono" id="joinCodeInput" placeholder="CODE" maxlength="4" autocomplete="off" style="text-transform:uppercase;letter-spacing:.3em;text-align:center"><button class="btn" id="joinBtn" style="width:auto;padding:0 18px">Join</button></div></div>
     <p class="err" id="landingError"></p>
-    <div class="plate"><h3>Your 3D sea</h3><p class="small" style="margin:-2px 0 10px">How your own waters look during battle. Only you see this, and you can change it mid-game.</p><div class="styles" id="stylePick"></div></div>
+    <div class="plate"><h3>Your 3D sea</h3><p class="small" style="margin:-2px 0 10px">How your own waters look during battle. Only you see this, and you can change it mid-game.</p><p class="duo-tip" id="duoTip">Got a foldable? Half-fold it during battle: <b>your sea on one half, the enemy chart on the other.</b></p><div class="styles" id="stylePick"></div></div>
     <p class="small center">Two players · play while video chatting or side by side</p>
   </div></section>
 
@@ -698,14 +760,24 @@ function start3d(rebuild) {
   MY_FLEET.forEach(s => { const g = R3.ships[s.name]; if (g.userData.lostLater) tableWreck(g, s, true); });
   R3.fires = {};
   Object.entries(myHits).forEach(([i, v]) => permanentMark(+i, v));
-  orbit(cv); resize3d(); if (!keep) { const r = cv.getBoundingClientRect(), tall = r.width / r.height < .8; R3.rad = tbl ? (tall ? 28 : 20) : (tall ? 23 : 17); }
+  orbit(cv); resize3d(); if (!keep) fitCam();
   const loop = now => { if (!R3) return; R3.raf = requestAnimationFrame(loop); tick(now); };
   R3.raf = requestAnimationFrame(loop);
 }
 function resize3d() { if (!R3) return; const r = R3.canvas.getBoundingClientRect(); if (!r.width) return; R3.renderer.setSize(r.width, r.height, false); R3.camera.aspect = r.width / r.height; R3.camera.updateProjectionMatrix(); }
 // the table view looks a little lower and to the left so the whole SUNK tray stays in shot
 function placeCam() { const { az, pol, rad, camera } = R3, [lx, lz] = R3.style === "table" ? [-1.2, 2.4] : [0, .3]; camera.position.set(lx + rad * Math.sin(pol) * Math.sin(az), rad * Math.cos(pol), lz + rad * Math.sin(pol) * Math.cos(az)); camera.lookAt(lx, -.2, lz); }
-function zoom(k) { if (R3) R3.rad = Math.max(10, Math.min(34, R3.rad * k)); }
+// default camera for the shape of the view: further back when tall, looking more downward when very wide and short
+function fitCam() {
+  if (!R3) return; const r = R3.canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const a = r.width / r.height, tbl = R3.style === "table";
+  R3.rad = a < .55 ? (tbl ? 36 : 30) : a < .8 ? (tbl ? 28 : 23) : a < 1.3 ? (tbl ? 24 : 20) : a > 2 ? (tbl ? 21 : 17) : (tbl ? 20 : 17);
+  R3.pol = a > 2 ? (tbl ? .55 : .62) : (tbl ? .8 : .92);
+  // a very narrow view (one page of a half-folded phone) looks at the board more square-on so it fits across
+  R3.az = a < .55 ? .12 : tbl ? .25 : .55;
+  if (a < .55) { R3.rad = (tbl ? 23 : 19.5) / a; R3.pol = tbl ? .7 : .75; }
+}
+function zoom(k) { if (R3) R3.rad = Math.max(10, Math.min(60, R3.rad * k)); }
 function orbit(cv) {
   let p = null, pinch = null; const pts = new Map();
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); p = [e.clientX, e.clientY]; };
@@ -1182,6 +1254,42 @@ function sinkShip(g, ship) {
       if (Math.random() < .5) { const bub = sphere(.07, 0xffffff, .9); bub.position.set(c.x + (Math.random() - .5) * 1.4, .02, c.z + (Math.random() - .5) * .6); S.add(bub); anim(500, j => { bub.position.y = .02 + j * .35; bub.material.opacity = .9 * (1 - j); }, () => S.remove(bub)); } }, () => toyWreck(g, ship, false));
   }, reduce ? 0 : 280);
 }
+// ---------- big screens and foldables ----------
+// Picks the battle layout from the screen shape, and from the fold when Safari's Device Posture and
+// Viewport Segments features are switched on. Without them, a half-folded phone just uses the open layouts.
+const DUO = {
+  laptop: matchMedia("(vertical-viewport-segments: 2)"),
+  book: matchMedia("(horizontal-viewport-segments: 2)"),
+  tall: matchMedia("(min-width: 600px) and (min-height: 700px)"),
+  wide: matchMedia("(min-width: 740px) and (min-aspect-ratio: 4/3)")
+};
+let duoMode = "";
+function battleLayout() {
+  const folded = !navigator.devicePosture || navigator.devicePosture.type === "folded";
+  return DUO.laptop.matches && folded ? "laptop" : DUO.book.matches && folded ? "book" : DUO.wide.matches ? "open-wide" : DUO.tall.matches ? "open-tall" : "";
+}
+function applyLayout() {
+  const m = battleLayout(), b = document.querySelector(".battle");
+  if (!b) return;
+  if (m !== duoMode) {
+    b.classList.remove("wide", "open-tall", "open-wide", "laptop", "book");
+    if (m) b.classList.add("wide", m);
+    duoMode = m;
+    // the target chart is always on screen in these layouts, so the pop-up sheet isn't needed
+    if (m) document.querySelector("#sh-target").classList.remove("on");
+    if (gameData && gameData.status === "battle") drawTarget();
+    requestAnimationFrame(() => { resize3d(); fitCam(); });
+  } else requestAnimationFrame(resize3d);
+}
+Object.values(DUO).forEach(q => q.addEventListener ? q.addEventListener("change", applyLayout) : q.addListener(applyLayout));
+if (navigator.devicePosture) navigator.devicePosture.addEventListener("change", applyLayout);
+addEventListener("resize", applyLayout);
+// a little nudge on the start screen for phones that can fold
+if (navigator.devicePosture || "viewport" in window && window.viewport && "segments" in window.viewport) {
+  const tip = document.querySelector("#duoTip"); if (tip) tip.classList.add("on");
+}
+applyLayout();
+
 </script>
 </body>
 </html>
