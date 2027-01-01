@@ -245,6 +245,42 @@
 
   @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { animation: none !important; transition: none !important; } }
 
+
+  /* ===== UX pass ===== */
+  .btn.hold { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  .btn.hold .fill { position: absolute; inset: 0; background: var(--red); clip-path: inset(0 100% 0 0); transition: clip-path .2s ease-out; pointer-events: none; }
+  .btn.hold.holding .fill { clip-path: inset(0); transition: clip-path var(--hold, 1.2s) linear; }
+  .btn.hold .hl { position: relative; }
+  .btn.hold.done .fill { clip-path: inset(0); }
+  @media (prefers-reduced-motion: reduce) { .app .btn.hold.holding .fill { transition: clip-path var(--hold, 1.2s) linear !important; } }
+  /* the battle menu grows from its button */
+  .bt-top .status { position: relative; }
+  .menubtn { flex: none; width: 40px; height: 40px; border-radius: 4px; border: 1px solid #2f4d6b; background: #13283d; color: var(--ink); font: 700 20px/1 system-ui; cursor: pointer; display: grid; place-items: center; }
+  .bt-top .strow { display: flex; gap: 8px; align-items: stretch; } .bt-top .strow .status { flex: 1; min-width: 0; }
+  .bmenu { position: fixed; z-index: 60; width: min(300px, calc(100vw - 24px)); padding: 12px; border-radius: 6px; background: #13283d; border: 1px solid #355877; box-shadow: 0 16px 40px rgba(0,0,0,.5);
+    transform-origin: top right; transform: scale(.6); opacity: 0; visibility: hidden; transition: transform .13s ease-in, opacity .13s, visibility 0s .13s; }
+  .bmenu.open { transform: none; opacity: 1; visibility: visible; transition: transform .22s cubic-bezier(.2,1.2,.4,1), opacity .12s; }
+  .bmenu p { margin: 0 0 10px; font-size: 14px; color: var(--mute); }
+  .bmenu .btn { font-size: 15px; }
+  /* your turn */
+  .turnban { position: fixed; left: 50%; top: 38%; z-index: 55; pointer-events: none; padding: 12px 28px; border-radius: 4px; background: #13283d; border: 2px solid var(--brass); color: var(--brass); font: 400 26px "Black Ops One"; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 14px 40px rgba(0,0,0,.5); transform: translate(-50%,-50%); animation: tban 1s forwards; white-space: nowrap; }
+  @keyframes tban { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.7); } 18% { opacity: 1; transform: translate(-50%,-50%) scale(1.05); } 28% { transform: translate(-50%,-50%) scale(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-62%); } }
+  #tgtBtn.nudge, #readyBtn.nudge { animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 0%,100% { box-shadow: 0 0 0 0 rgba(224,83,61,.55); } 50% { box-shadow: 0 0 0 8px rgba(224,83,61,0); } }
+  #tgtBtn.watch { background: linear-gradient(#2f4d6b, #203a55); }
+  #fire.waiting { background: #1d3550; color: var(--mute); }
+  /* tallies with a count */
+  .tally b { font-weight: 800; color: var(--ink); margin-left: 4px; }
+  /* dragging ships */
+  #dock button, #dgrid .ship, #dgrid .c { touch-action: none; }
+  .dragship { position: fixed; z-index: 70; pointer-events: none; transform-origin: 50% 120%; filter: drop-shadow(0 10px 12px rgba(0,0,0,.5)); opacity: .92; }
+  .dragship svg { width: 100%; height: 100%; display: block; }
+  #dgrid .ship.preview { opacity: .55; pointer-events: none; } #dgrid .ship.preview.bad { filter: sepia(1) hue-rotate(-50deg) saturate(5); opacity: .5; }
+  #dgrid .ship.lifted { opacity: .25; }
+  /* end: rematch */
+  .rematch { margin-top: 10px; }
+  .rematch .note { text-align: center; font-size: 15px; color: var(--khaki); margin: 0 0 8px; }
+  .lastlay { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; }
 </style>
 </head>
 <body>
@@ -272,7 +308,7 @@
   <section class="screen scroll" id="screen-deploy"><div class="wrap">
     <div id="deployWork">
       <div class="plate" style="margin-bottom:8px"><h3>Deploy your fleet</h3><div class="dock" id="dock"></div>
-        <p class="small" style="margin:0">Tap a ship, then tap the chart to drop it. Tap a placed ship to rotate, nudge or remove it.</p></div>
+        <p class="small" style="margin:0">Drag a ship onto the chart, or tap it, then tap a square. Drag a placed ship to move it; tap it to rotate, nudge or remove it.</p></div>
       <div id="deployChart"></div>
       <div class="tools" id="tools"></div>
       <p class="hint" id="hint"></p>
@@ -286,7 +322,7 @@
 
   <!-- BATTLE -->
   <section class="screen" id="screen-battle"><div class="battle">
-    <div class="bt-top"><div class="status" id="status"><i></i><span>Stand by</span></div>
+    <div class="bt-top"><div class="strow"><div class="status" id="status"><i></i><span>Stand by</span></div><button class="menubtn" id="menuBtn" aria-label="Battle menu" aria-haspopup="dialog">⋯</button></div>
       <div class="tallies"><div class="tally" id="tallyMine"></div><div class="tally" id="tallyEnemy"></div></div></div>
     <div class="stage3d" id="stage3d"><canvas id="cv"></canvas><button class="tag3d" id="styleChip" aria-label="Change the 3D style"></button><div class="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button></div></div>
     <div class="bt-bot"><button class="btn red" id="tgtBtn" disabled></button><button class="fleetbtn" id="fleetBtn" aria-label="My fleet status"></button></div>
@@ -300,7 +336,8 @@
     <div class="stats" id="endStats"></div>
     <div class="plate"><h3>Enemy fleet</h3><div id="endEnemy"></div></div>
     <div class="plate"><h3>Your fleet</h3><div id="endMine"></div></div>
-    <button class="btn brass" id="homeBtn">Back to port</button>
+    <div class="rematch" id="rematchBox"></div>
+    <button class="btn ghost" id="homeBtn" style="margin-top:10px">Back to port</button>
   </div></section>
 
   <div class="toast" id="toast"></div>
@@ -477,6 +514,7 @@ try { const l = JSON.parse(localStorage.getItem("bsLast") || "null"); if (l) { $
 function attachGameListener() {
   gameRef.on("value", snap => {
     gameData = snap.val(); if (!gameData) return;
+    if ((gameData.round || 0) !== (window.__round ?? (gameData.round || 0))) resetForRound(); window.__round = gameData.round || 0;
     if (gameData.hostUid === uid) isHost = true;
     opponentUid = Object.keys(gameData.players || {}).find(id => id !== uid) || null;
     refreshSecrets(); render();
@@ -520,13 +558,14 @@ function renderPlacement() {
   maybeStartBattle();
 }
 function drawDeploy() {
-  $("#dock").innerHTML = SHIPS.map(s => `<button data-arm="${s.name}" class="${armed === s.name ? "on" : ""} ${placed[s.name] ? "done" : ""}">${shipIcon(s.name, s.len)}${s.name}<small>${s.len} cells</small></button>`).join("") + `<button data-act="random" style="align-items:center;justify-content:center;flex-direction:row;gap:6px">${ICON.dice}Randomise</button>`;
+  $("#dock").innerHTML = SHIPS.map(s => `<button data-arm="${s.name}" class="${armed === s.name ? "on" : ""} ${placed[s.name] ? "done" : ""}">${shipIcon(s.name, s.len)}${s.name}<small>${s.len} cells</small></button>`).join("") + `<button data-act="last" id="useLast" style="display:none"><b>↺</b>My last layout</button><button data-act="random" style="align-items:center;justify-content:center;flex-direction:row;gap:6px">${ICON.dice}Randomise</button>`;
   const g = $("#dgrid"); g.querySelectorAll(".ship").forEach(s => s.remove());
   Object.values(placed).forEach(s => placeShip(g, s, sel === s.name ? "sel" : ""));
   $("#tools").innerHTML = sel ? `<span class="lbl">${sel}</span><button data-act="rot" aria-label="Rotate">${ICON.rot}</button><button data-act="up" aria-label="Move up">↑</button><button data-act="left" aria-label="Move left">←</button><button data-act="right" aria-label="Move right">→</button><button data-act="down" aria-label="Move down">↓</button><button data-act="rm" aria-label="Remove">✕</button>` : "";
   const all = SHIPS.every(s => placed[s.name]);
   $("#hint").textContent = armed ? `Tap the chart to drop your ${armed}` : sel ? "" : all ? "Fleet in position. Ready when you are!" : "";
-  $("#readyBtn").disabled = !all;
+  $("#readyBtn").disabled = !all; $("#readyBtn").classList.toggle("nudge", all);
+  const ll = $("#useLast"); if (ll) ll.style.display = lastLayout && !Object.keys(placed).length ? "" : "none";
 }
 function cellsFor(start, len, h) { const r = Math.floor(start / 10), c = start % 10; const out = []; for (let k = 0; k < len; k++) { const rr = h ? r : r + k, cc = h ? c + k : c; if (rr > 9 || cc > 9 || rr < 0 || cc < 0) return null; out.push(rr * 10 + cc); } return out; }
 function valid(cells, except) { if (!cells) return false; const taken = new Set(Object.values(placed).filter(s => s.name !== except).flatMap(s => s.cells)); return cells.every(c => !taken.has(c)); }
@@ -540,6 +579,7 @@ function randomise() {
 function submitFleet() {
   if (!SHIPS.every(s => placed[s.name])) return;
   const payload = SHIPS.map(s => ({ name: s.name, cells: placed[s.name].cells }));
+  lastLayout = payload; try { localStorage.setItem("bsLayout", JSON.stringify(payload)); } catch (e) {}
   $("#readyBtn").disabled = true;
   db.ref("secrets/" + gameCode + "/ships/" + uid).set(payload)
     .then(() => { secrets.myShips = payload; return gameRef.update({ ["players/" + uid + "/ready"]: true }); })
@@ -548,7 +588,7 @@ function submitFleet() {
 function maybeStartBattle() {
   const players = gameData.players || {}, ids = Object.keys(players);
   if (isHost && gameData.status === "placement" && ids.length === 2 && ids.every(id => players[id].ready))
-    gameRef.update({ status: "battle", turnUid: ids[Math.floor(Math.random() * 2)], pendingShot: null });
+    gameRef.update({ status: "battle", turnUid: gameData.firstTurn && players[gameData.firstTurn] ? gameData.firstTurn : ids[Math.floor(Math.random() * 2)], pendingShot: null });
 }
 
 // ---------- battle ----------
@@ -577,14 +617,15 @@ function renderBattle() {
   else if (gameData.turnUid === uid) { k = "mine"; txt = "Your turn · pick a target"; }
   else txt = "Enemy's turn · stand by";
   st.className = "status " + k; sp.textContent = txt;
-  $("#tgtBtn").disabled = !isMyTurn();
+  $("#tgtBtn").disabled = false; $("#tgtBtn").classList.toggle("watch", !isMyTurn()); $("#tgtBtn").lastChild.textContent = isMyTurn() ? "Target enemy waters" : "Enemy waters"; turnCue();
   drawTallies(); drawTarget(); if ($("#sh-fleet").classList.contains("on")) drawFleet();
   animateResult();
 }
 function drawTallies() {
   const mine = (gameData.sunkShips || {})[uid] || {}, theirs = (opponentUid && (gameData.sunkShips || {})[opponentUid]) || {};
-  $("#tallyMine").innerHTML = "Your fleet " + SHIPS.map(s => `<span title="${s.name}" class="${mine[s.name] ? "down" : ""}"></span>`).join("");
-  $("#tallyEnemy").innerHTML = "Enemy " + SHIPS.map(s => `<span title="${s.name}" class="${theirs[s.name] ? "down" : ""}"></span>`).join("");
+  const af = o => SHIPS.length - Object.keys(o).length;
+  $("#tallyMine").innerHTML = "Your fleet " + SHIPS.map(s => `<span title="${s.name}" class="${mine[s.name] ? "down" : ""}"></span>`).join("") + `<b>${af(mine)}/${SHIPS.length}</b>`;
+  $("#tallyEnemy").innerHTML = "Enemy " + SHIPS.map(s => `<span title="${s.name}" class="${theirs[s.name] ? "down" : ""}"></span>`).join("") + `<b>${af(theirs)}/${SHIPS.length}</b>`;
 }
 function drawTarget() {
   const g = $("#tgrid"); if (!g) return;
@@ -597,8 +638,10 @@ function drawTarget() {
     g.children[target].insertAdjacentHTML("beforeend", `<span class="reticle"></span>`);
     g.insertAdjacentHTML("beforeend", `<span class="cross-h" style="top:calc(${r * 10 + 5}% - 1px)"></span><span class="cross-v" style="left:calc(${c * 10 + 5}% - 1px)"></span>`);
   }
-  $("#coord").textContent = gameData.pendingShot && gameData.pendingShot.byUid === uid ? `Shot away · ${coord(gameData.pendingShot.cellIdx)}` : !isMyTurn() ? "Wait for your turn" : target == null ? "Tap a square to aim" : `Target locked · ${coord(target)}`;
-  $("#fire").disabled = target == null || !isMyTurn();
+  const sh = Object.values(shots), nh = sh.filter(v => v === "hit").length;
+  $("#coord").textContent = gameData.pendingShot && gameData.pendingShot.byUid === uid ? `Shot away · ${coord(gameData.pendingShot.cellIdx)}` : !isMyTurn() ? `${sh.length} shot${sh.length === 1 ? "" : "s"} · ${nh} hit${nh === 1 ? "" : "s"} so far` : target == null ? "Tap a square to aim" : `Target locked · ${coord(target)}`;
+  $("#fire").disabled = target == null || !isMyTurn(); $("#fire").classList.toggle("waiting", !isMyTurn());
+  $("#fire").lastChild.textContent = isMyTurn() ? "Fire!" : gameData.pendingShot ? "Awaiting the result…" : `${oppName()} is aiming…`;
 }
 async function fire() {
   if (target == null || !isMyTurn()) return;
@@ -670,7 +713,8 @@ function renderEnded() {
   $("#endMedal").innerHTML = won ? `<svg class="medal" viewBox="0 0 96 110"><path d="M30 0h36l-8 40H38z" fill="#2b5ea8"/><path d="M42 0h12l-3 40h-6z" fill="#e0533d"/><circle cx="48" cy="70" r="34" fill="#f0bd55" stroke="#8f6a1e" stroke-width="4"/><circle cx="48" cy="70" r="24" fill="none" stroke="#8f6a1e" stroke-width="2"/><path d="M48 52l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#8f6a1e"/></svg>`
     : `<svg class="medal" viewBox="0 0 96 110"><path d="M0 92 Q 24 84 48 92 T 96 92 V110 H0Z" fill="#2a6f97"/><g transform="rotate(-24 48 56)" fill="none" stroke="#9fb1c1" stroke-width="7" stroke-linecap="round"><circle cx="48" cy="18" r="8"/><path d="M48 26 V86 M30 42 H66 M20 66 a28 28 0 0 0 56 0"/></g><circle cx="78" cy="40" r="4" fill="none" stroke="#e8f1f2" stroke-width="2"/><circle cx="70" cy="24" r="2.5" fill="none" stroke="#e8f1f2" stroke-width="2"/></svg>`;
   $("#endTitle").textContent = won ? "Victory" : "Defeat"; $("#endTitle").classList.toggle("lose", !won);
-  $("#endText").textContent = won ? "The enemy fleet is at the bottom of the sea" : `${(players[gameData.winner] || {}).name || "Your opponent"} sank your fleet`;
+  const sur = gameData.surrendered; $("#endText").textContent = sur ? (sur === uid ? "You surrendered. Live to fight another day" : `${(players[sur] || {}).name || "Your opponent"} surrendered`) : won ? "The enemy fleet is at the bottom of the sea" : `${(players[gameData.winner] || {}).name || "Your opponent"} sank your fleet`;
+  renderRematch(); closeMenu(true);
   $("#endStats").innerHTML = `<div><b>${fired}</b><small>Shots</small></div><div><b>${fired ? Math.round(hits / fired * 100) : 0}%</b><small>Accuracy</small></div><div><b>${lost}</b><small>Ships lost</small></div>`;
   if (!$("#eg")) { $("#endEnemy").innerHTML = chartHTML("eg", "enemy"); $("#endMine").innerHTML = chartHTML("mg"); }
   const eg = $("#eg"), mg = $("#mg");
@@ -690,7 +734,8 @@ document.addEventListener("click", e => {
   const sb = t.closest("[data-style]"); if (sb) return setStyle(sb.dataset.style);
   if (t.closest("#styleChip")) { const i = STYLES.findIndex(s => s[0] === style3d); return setStyle(STYLES[(i + 1) % STYLES.length][0]); }
   if (t.closest("#readyBtn")) return submitFleet();
-  if (t.closest("#tgtBtn")) { if (isMyTurn()) openSheet("target"); return; }
+  if (t.closest("#tgtBtn")) { openSheet("target"); $("#tgtBtn").classList.remove("nudge"); return; }
+  if (t.closest("#menuBtn")) { return $("#bmenu") ? closeMenu() : openMenu(); }
   if (t.closest("#fleetBtn")) return openSheet("fleet");
   if (t.closest("[data-close]")) return closeSheets();
   if (t.closest("#fire")) return fire();
@@ -698,7 +743,7 @@ document.addEventListener("click", e => {
   const arm = t.closest("[data-arm]"); if (arm) { armed = armed === arm.dataset.arm ? null : arm.dataset.arm; sel = null; return drawDeploy(); }
   const act = t.closest("[data-act]");
   if (act) {
-    const a = act.dataset.act; if (a === "random") return randomise();
+    const a = act.dataset.act; if (a === "random") return randomise(); if (a === "last") return useLastLayout();
     const s = placed[sel]; if (!s) return;
     if (a === "rm") { delete placed[sel]; sel = null; return drawDeploy(); }
     if (a === "rot") { tryPlace(sel, cellsFor(s.cells[0], s.cells.length, !isHoriz(s.cells))); return drawDeploy(); }
@@ -722,6 +767,119 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "joinCodeInput") joinGame(); if (e.key === "Enter" && e.target.id === "nameInput") createGame(); });
 addEventListener("resize", () => resize3d());
 renderLanding();
+
+// ===== UX pass =====
+function holdButton(b, ms, label, action) {
+  if (!b || b.dataset.hold) return; b.dataset.hold = 1; b.classList.add("hold"); b.style.setProperty("--hold", ms + "ms");
+  b.innerHTML = `<span class="fill"></span><span class="hl">${label}</span>`;
+  const hl = b.querySelector(".hl"); let t = null, tip = null;
+  const reset = () => { b.classList.remove("done"); hl.textContent = label; };
+  const start = () => { if (t || b.classList.contains("done")) return; clearTimeout(tip); hl.textContent = "Keep holding…"; b.classList.add("holding");
+    t = setTimeout(() => { t = null; b.classList.remove("holding"); b.classList.add("done"); hl.textContent = "Done"; if (navigator.vibrate) navigator.vibrate(40); setTimeout(() => { action(); setTimeout(reset, 500); }, 200); }, ms); };
+  const stop = () => { if (!t) return; clearTimeout(t); t = null; b.classList.remove("holding"); hl.textContent = "Hold a little longer"; tip = setTimeout(reset, 1400); };
+  b.addEventListener("pointerdown", e => { if (e.button > 0) return; try { b.setPointerCapture(e.pointerId); } catch (_) {} start(); });
+  ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener("contextmenu", e => e.preventDefault());
+  b.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
+  b.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") stop(); });
+}
+function turnBanner(t) { const b = document.createElement("div"); b.className = "turnban"; b.textContent = t; document.body.appendChild(b); setTimeout(() => b.remove(), 1050); }
+
+// ---- the battle menu: surrender with a hold ----
+function openMenu() {
+  closeMenu(true); const btn = $("#menuBtn"), m = document.createElement("div"); m.className = "bmenu"; m.id = "bmenu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Battle menu");
+  m.innerHTML = `<p>Surrendering ends the battle now and gives ${esc(oppName())} the win. You'll both see the end screen, where you can ask for a rematch.</p><button class="btn ghost" id="surBtn"></button><button class="btn ghost" id="menuClose">Keep fighting</button>`;
+  document.body.appendChild(m); const r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 8) + "px"; m.style.right = Math.max(12, innerWidth - r.right) + "px";
+  holdButton($("#surBtn"), 1400, "Hold to surrender", surrender); requestAnimationFrame(() => m.classList.add("open"));
+  $("#menuClose").onclick = () => closeMenu(); setTimeout(() => document.addEventListener("pointerdown", menuOutside, true));
+}
+function menuOutside(e) { if (!e.target.closest("#bmenu") && !e.target.closest("#menuBtn")) closeMenu(); }
+function closeMenu(instant) { const m = $("#bmenu"); document.removeEventListener("pointerdown", menuOutside, true); if (!m) return; m.id = ""; if (instant) return m.remove(); m.classList.remove("open"); setTimeout(() => m.remove(), 140); }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#bmenu")) closeMenu(); });
+const oppName = () => ((gameData.players || {})[opponentUid] || {}).name || "your opponent";
+function surrender() { closeMenu(true); if (!gameData || gameData.status !== "battle") return; gameRef.update({ status: "ended", winner: opponentUid, surrendered: uid, pendingShot: null }); }
+
+// ---- rematch: either player asks, the other accepts, and both go back to deploying ----
+let lastLayout = null;
+try { lastLayout = JSON.parse(localStorage.getItem("bsLayout") || "null"); } catch (e) {}
+function askRematch() { gameRef.child("rematch").set({ by: uid, ts: firebase.database.ServerValue.TIMESTAMP }); }
+function acceptRematch() {
+  const loser = gameData.winner === uid ? opponentUid : uid, ids = Object.keys(gameData.players || {}), up = { status: "placement", rematch: null, shots: null, sunkShips: null, lastResult: null, pendingShot: null, winner: null, surrendered: null, turnUid: null, firstTurn: loser, round: (gameData.round || 0) + 1 };
+  ids.forEach(id => up["players/" + id + "/ready"] = false);
+  db.ref("secrets/" + gameCode + "/ships").remove().catch(() => {}).finally(() => gameRef.update(up));
+}
+function renderRematch() {
+  const box = $("#rematchBox"); if (!box) return; const rm = gameData.rematch, key = rm ? rm.by : "-"; if (box.dataset.k === key) return; box.dataset.k = key;
+  box.innerHTML = !rm ? `<button class="btn red" onclick="askRematch()">Rematch</button>`
+    : rm.by === uid ? `<p class="note">Asked ${esc(oppName())} for a rematch…</p>`
+    : `<p class="note">${esc(oppName())} wants a rematch!</p><button class="btn red" onclick="acceptRematch()">Accept rematch</button>`;
+}
+function resetForRound() {
+  // a new round on the same room: forget the last battle's state on this phone
+  secrets = { myShips: null, opponentShips: null }; placed = {}; sel = armed = null; deployBuilt = false; battleBuilt = false; target = null; resolvedShotKey = null; animatedKey = null; firedAt = null; wasMine = false;
+  stop3d(); ["#deployDone", "#endEnemy", "#endMine"].forEach(q => { const e = $(q); if (e) e.innerHTML = ""; }); const rb = $("#rematchBox"); if (rb) rb.dataset.k = "";
+}
+function useLastLayout() { if (!lastLayout) return; placed = {}; lastLayout.forEach(s => placed[s.name] = { name: s.name, cells: s.cells.slice() }); sel = armed = null; drawDeploy(); }
+
+// ---- your turn ----
+let wasMine = false;
+function turnCue() {
+  const mine = isMyTurn();
+  if (mine && !wasMine) { if (!$("#sh-target").classList.contains("on")) turnBanner("Your turn"); if (navigator.vibrate) navigator.vibrate(30); }
+  wasMine = mine; $("#tgtBtn").classList.toggle("nudge", mine && !$("#sh-target").classList.contains("on"));
+}
+
+// ---- drag ships onto the chart (tap-and-tap and the arrows still work) ----
+let drag = null, dragJustEnded = 0;
+function startDrag(e, name, fromDock) {
+  if (e.button > 0) return; const len = SHIPS.find(s => s.name === name).len, h = placed[name] ? isHoriz(placed[name].cells) : true;
+  drag = { name, len, h, x0: e.clientX, y0: e.clientY, on: false, id: e.pointerId, src: e.currentTarget, fromDock, vx: 0, lx: e.clientX, lt: performance.now(), ang: 0, spin: 0, raf: 0, cells: null };
+}
+function dragMove(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.on) { if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return; drag.on = true; beginDrag(); }
+  e.preventDefault();
+  const now = performance.now(), dt = Math.max(1, now - drag.lt); drag.vx = drag.vx * .7 + ((e.clientX - drag.lx) / dt) * .3; drag.lx = e.clientX; drag.lt = now;
+  const g = $("#dgrid"), gr = g.getBoundingClientRect(), cw = gr.width / 10, el = drag.el;
+  el.style.width = (drag.h ? drag.len : 1) * cw + "px"; el.style.height = (drag.h ? 1 : drag.len) * cw + "px";
+  el.style.left = (e.clientX - el.offsetWidth / 2) + "px"; el.style.top = (e.clientY - el.offsetHeight / 2 - (e.pointerType === "touch" ? cw * 1.2 : 0)) + "px";
+  const cx = e.clientX, cy = e.clientY - (e.pointerType === "touch" ? cw * 1.2 : 0), col = Math.floor((cx - gr.left) / cw - (drag.h ? (drag.len - 1) / 2 : 0) + .0), row = Math.floor((cy - gr.top) / cw - (drag.h ? 0 : (drag.len - 1) / 2));
+  g.querySelectorAll(".ship.preview").forEach(p => p.remove());
+  if (col < -1 || row < -1 || col > 10 || row > 10 || cx < gr.left - cw || cx > gr.right + cw || cy < gr.top - cw || cy > gr.bottom + cw) { drag.cells = null; return; }
+  const cl = Math.max(0, Math.min(drag.h ? 10 - drag.len : 9, col)), rw = Math.max(0, Math.min(drag.h ? 9 : 10 - drag.len, row));
+  drag.cells = cellsFor(rw * 10 + cl, drag.len, drag.h);
+  if (drag.cells) { const p = placeShip(g, { name: drag.name, cells: drag.cells }, "preview" + (valid(drag.cells, drag.name) ? "" : " bad")); p.dataset.ship = ""; }
+}
+function beginDrag() {
+  const d = document.createElement("div"); d.className = "dragship"; d.innerHTML = shipSVG(drag.name, drag.len, !drag.h); document.body.appendChild(d); drag.el = d;
+  const mine = $(`#dgrid .ship[data-ship="${drag.name}"]`); if (mine) mine.classList.add("lifted");
+  if (navigator.vibrate) navigator.vibrate(15);
+  // velocity tilt: lean against the direction of travel, spring back upright
+  let last = performance.now();
+  const step = now => { if (!drag || !drag.on) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const targetA = reduce ? 0 : Math.max(-35, Math.min(35, -drag.vx * 14)); drag.spin += ((targetA - drag.ang) * 260 - drag.spin * 16) * dt; drag.ang += drag.spin * dt; drag.vx *= .9;
+    drag.el.style.transform = `rotate(${drag.ang.toFixed(2)}deg)`; drag.raf = requestAnimationFrame(step); };
+  drag.raf = requestAnimationFrame(step);
+}
+function dragEnd(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return; const d = drag; drag = null;
+  if (!d.on) return; cancelAnimationFrame(d.raf); dragJustEnded = performance.now();
+  $("#dgrid").querySelectorAll(".ship.preview").forEach(p => p.remove());
+  const lifted = $(`#dgrid .ship[data-ship="${d.name}"]`); if (lifted) lifted.classList.remove("lifted");
+  const el = d.el;
+  if (d.cells && tryPlace(d.name, d.cells)) { sel = d.name; armed = null; drawDeploy(); el.remove(); const dd = $(`#dgrid .ship[data-ship="${d.name}"]`); if (dd && !reduce) dd.animate([{ transform: "scale(1.12)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.3,1.5,.5,1)" }); }
+  else { if (el.animate && !reduce) el.animate([{ opacity: .9 }, { opacity: 0, transform: "scale(.6)" }], { duration: 180 }).onfinish = () => el.remove(); else el.remove(); }
+}
+document.addEventListener("pointermove", dragMove, { passive: false });
+document.addEventListener("pointerup", dragEnd); document.addEventListener("pointercancel", dragEnd);
+document.addEventListener("pointerdown", e => {
+  if (!$("#screen-deploy").classList.contains("on")) return;
+  const dk = e.target.closest("#dock [data-arm]"); if (dk) return startDrag({ button: e.button, clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, currentTarget: dk }, dk.dataset.arm, true);
+  const cell = e.target.closest("#dgrid .c"), sh = e.target.closest("#dgrid .ship[data-ship]");
+  const nm = sh && sh.dataset.ship ? sh.dataset.ship : cell ? (Object.values(placed).find(p => p.cells.includes(+cell.dataset.i)) || {}).name : null;
+  if (nm && !armed) return startDrag({ button: e.button, clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, currentTarget: cell || sh }, nm, false);
+}, true);
+document.addEventListener("click", e => { if (performance.now() - dragJustEnded < 300 && e.target.closest("#dgrid, #dock")) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 // ---------- ship silhouettes (top-down, for the 2D charts) ----------
 function shipSVG(name, len, vertical, opt = {}) {
